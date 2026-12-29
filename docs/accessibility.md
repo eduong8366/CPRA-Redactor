@@ -37,7 +37,7 @@ The tests start the API on port 5299 with a separate LocalDB database (`Redactor
 
 ## Manual test script (NVDA and keyboard)
 
-Use NVDA (latest) with Firefox or Chrome on Windows, the mouse unplugged or untouched, and the synthetic file `data/synthetic/dev/dev-010.pdf`. Sign in as `staff@demo.test`. For each step, note what NVDA says and whether the expected outcome happened.
+Use NVDA (latest) with Firefox or Chrome on Windows, the mouse unplugged or untouched, and the synthetic file `data/synthetic/dev/dev-010.pdf`. Sign in as `staff@demo.test`. For each step, note what NVDA says and whether the expected outcome happened. Steps 1–26 assume rules only: start the API with `-- --Llm:Provider=None` (Development otherwise uses the Fake AI provider, which already suggests the name typed in step 10 and changes the counts). Steps 27–30 use the Fake provider, the Development default.
 
 | # | Step | Expected |
 |---|---|---|
@@ -67,6 +67,10 @@ Use NVDA (latest) with Firefox or Chrome on Windows, the mouse unplugged or unto
 | 24 | Press "Approve" | "Approved. The document can now be exported." is announced |
 | 25 | Press "Export the redacted PDF" | "Redacting and checking the export…", then "Export ready. Every check passed…"; focus moves to the report heading ("Verification of the export of …: passed") |
 | 26 | Read the report table, then Tab to "Download the redacted PDF" and press Enter | Each row is read with its column headers and "Passed" or "Failed" in words; the browser downloads `…-redacted.pdf` |
+| 27 | Restart the API without the `Llm:Provider` override (Fake provider). Upload `dev-010.pdf` again, open it and select an item whose category is "Name of a private person" | The hint above the list names the AI provider and prompt version; the details read "Found by AI", the reason starting "AI:" and the confidence |
+| 28 | Upload `data/synthetic/dev/dev-008.pdf` and open it. Press H to move through the headings | A heading "AI detection incomplete for page 1: review manually" (the warning sign is not read), followed by why and "The review cannot be submitted until a reviewer confirms…" |
+| 29 | Decide every suggestion, then find "Approval and export" (H) | "AI detection did not check every page…" is read; there is no "Submit for approval" button |
+| 30 | Tab to "I have read page 1" and press Enter | "Confirmed: you read page 1. The review can be submitted once every suggestion is decided." is announced; focus moves to the banner heading; "Submit for approval" now appears in the approval panel |
 
 ### Results
 
@@ -74,7 +78,8 @@ Use NVDA (latest) with Firefox or Chrome on Windows, the mouse unplugged or unto
 |---|---|---|---|---|
 | 2026-12-21 | Automated (Playwright) | Installed Edge locally, Chromium in CI; no screen reader | Keyboard parts of 5–7, 10–11, 15–18; 20 (as 320 px and 640 px viewports); 21 (emulated forced colors) | Pass. axe: 0 violations on every page and state listed above |
 | 2026-12-21 | Automated (Playwright, S9) | Installed Edge locally; no screen reader | Keyboard parts of 22–26 | Pass. axe: 0 violations on the approval panel ready to submit, awaiting a decision, with a comment error, and on the export report |
-| — | — | NVDA | 1–26 | **Not run yet.** Needs a person listening; record the results here |
+| 2026-12-29 | Automated (Playwright, S10) | Installed Edge locally; no screen reader | Keyboard parts of 27–30 | Pass. axe: 0 violations on the review screen with AI suggestions and on the AI-incomplete banner before and after the confirmation |
+| — | — | NVDA | 1–30 | **Not run yet.** Needs a person listening; record the results here |
 
 ### Notes from the automated pass
 - Under forced colors the category patterns are removed (`background-image: none`). The outline, label, symbol and selection remain, so no information is lost. The forced-colors stylesheet redraws the selection ring, which is a shadow, as a `Highlight` outline.

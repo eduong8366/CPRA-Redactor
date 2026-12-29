@@ -233,7 +233,32 @@ export interface SuggestionList {
   canReview: boolean;
   progress: ReviewProgress;
   runs: DetectionRun[];
+  /** How AI detection went; null when it did not run (no provider configured). */
+  ai: AiDetection | null;
   suggestions: Suggestion[];
+}
+
+/** The latest AI detection run on a document. Counts and pages only, never text. */
+export interface AiDetection {
+  provider: string;
+  model: string;
+  promptVersion: string;
+  suggestionCount: number;
+  chunkCount: number;
+  failedChunks: number;
+  /** Pages the AI did not check: a reviewer must read them and confirm. */
+  failedPages: number[];
+  /** Values the model named that are not in the text; they are not suggestions. */
+  unlocatableCount: number;
+  unlocatablePages: number[];
+  inputTokens: number;
+  outputTokens: number;
+  completedAtUtc: string;
+  incomplete: boolean;
+  /** Pages were missed and nobody has confirmed reading them; submitting waits for it. */
+  needsAcknowledgement: boolean;
+  acknowledgedByUserName: string | null;
+  acknowledgedAtUtc: string | null;
 }
 
 /** The suggestions a decision acted on, in their new state. */
@@ -301,6 +326,8 @@ export interface WorkflowState {
   submittedByUserName: string | null;
   submittedAtUtc: string | null;
   pending: number;
+  /** AI detection missed pages that nobody has confirmed reading yet. */
+  needsAiAcknowledgement: boolean;
   canSubmit: boolean;
   canDecide: boolean;
   /** Why this supervisor may return but not approve (they submitted the review). */

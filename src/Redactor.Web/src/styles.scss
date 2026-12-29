@@ -238,6 +238,12 @@ h3 {
     border-left-color: var(--color-error);
     background: var(--color-error-bg);
   }
+
+  // Something a reviewer must act on; the heading says what, so the colour is never the only cue.
+  &--warning {
+    border-left-color: #8a5300;
+    background: #fff4e0;
+  }
 }
 
 .confirmation:not(:empty) {

@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+  AiDetection,
   CategoryOption,
   DocumentStatus,
   ManualRedaction,
@@ -110,6 +111,14 @@ export class DocumentsService {
     return this.http.delete<SuggestionDecision>(`/api/v1/suggestions/${suggestionId}`, {
       params: { rowVersion },
     });
+  }
+
+  /** Confirms the reviewer read the pages AI detection did not check, so the review can be submitted. */
+  acknowledgeAiIncomplete(documentId: number): Observable<AiDetection> {
+    return this.http.post<AiDetection>(
+      `/api/v1/documents/${documentId}/ai-incomplete/acknowledge`,
+      null,
+    );
   }
 
   /** The original PDF, for pdf.js. */

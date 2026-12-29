@@ -56,6 +56,7 @@ public sealed class SuggestionService(
                 StartedAtUtc = DateTime.SpecifyKind(r.StartedAtUtc, DateTimeKind.Utc),
                 CompletedAtUtc = DateTime.SpecifyKind(r.CompletedAtUtc, DateTimeKind.Utc),
             }).ToList(),
+            await ReadAiAsync(documentId, cancellationToken),
             suggestions));
     }
 
@@ -369,6 +370,95 @@ public sealed class SuggestionService(
         await transaction.CommitAsync(cancellationToken);
 
         return Result.Ok(await DecisionAsync(suggestion.DocumentId, [], skipped: 0, cancellationToken));
+    }
+
+    public async Task<Result<AiDetectionDto>> AcknowledgeAiIncompleteAsync(int documentId, CancellationToken cancellationToken = default)
+    {
+        var document = await db.Documents.FirstOrDefaultAsync(d => d.Id == documentId, cancellationToken);
+        if (document is null)
+        {
+            return Result.NotFound<AiDetectionDto>();
+        }
+
+        bool changed;
+        try
+        {
+            changed = document.AcknowledgeAiIncomplete(RequireUser(), clock.UtcNow);
+        }
+        catch (WorkflowException ex)
+        {
+            return Result.Conflict<AiDetectionDto>("Nothing to confirm", ex.Message);
+        }
+
+        if (changed)
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+            try
+            {
+                await db.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return Result.Conflict<AiDetectionDto>();
+            }
+
+            var run = await db.DetectionRuns.AsNoTracking()
+                .Where(r => r.DocumentId == documentId && r.Kind == DetectionRunKind.Llm)
+                .OrderByDescending(r => r.Id)
+                .FirstOrDefaultAsync(cancellationToken);
+            await auditLog.AppendAsync(
+                new AuditRecord(
+                    AuditActions.AiIncompleteAcknowledged,
+                    AuditEntityTypes.Document,
+                    documentId.ToString(CultureInfo.InvariantCulture),
+                    document.RequestId,
+                    documentId,
+                    new { detectionRunId = run?.Id, failedPages = run?.FailedPages }),
+                cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
+
+        var ai = await ReadAiAsync(documentId, cancellationToken);
+        return ai is null ? Result.NotFound<AiDetectionDto>() : Result.Ok(ai);
+    }
+
+    /// <summary>The latest AI run with the document's acknowledgement; null when AI detection did not run.</summary>
+    private async Task<AiDetectionDto?> ReadAiAsync(int documentId, CancellationToken cancellationToken)
+    {
+        var run = await db.DetectionRuns.AsNoTracking()
+            .Where(r => r.DocumentId == documentId && r.Kind == DetectionRunKind.Llm)
+            .OrderByDescending(r => r.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (run is null)
+        {
+            return null;
+        }
+
+        var document = await db.Documents.AsNoTracking()
+            .Where(d => d.Id == documentId)
+            .Select(d => new { d.AiIncomplete, d.AiIncompleteAcknowledgedByUserId, d.AiIncompleteAcknowledgedAtUtc })
+            .FirstAsync(cancellationToken);
+        var acknowledgedBy = document.AiIncompleteAcknowledgedByUserId is { } userId
+            ? await db.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => u.UserName).FirstOrDefaultAsync(cancellationToken)
+            : null;
+
+        return new AiDetectionDto(
+            run.Provider ?? "unknown",
+            run.Model ?? "unknown",
+            run.Version,
+            run.SuggestionCount,
+            run.ChunkCount,
+            run.FailedChunks,
+            run.FailedPages,
+            run.UnlocatableCount,
+            run.UnlocatablePages,
+            run.InputTokens,
+            run.OutputTokens,
+            DateTime.SpecifyKind(run.CompletedAtUtc, DateTimeKind.Utc),
+            document.AiIncomplete,
+            document.AiIncomplete && document.AiIncompleteAcknowledgedAtUtc is null,
+            acknowledgedBy,
+            document.AiIncompleteAcknowledgedAtUtc is { } at ? DateTime.SpecifyKind(at, DateTimeKind.Utc) : null);
     }
 
     /// <summary>Points: about a third of a line of 10 pt text. Smaller boxes are almost always a stray click.</summary>

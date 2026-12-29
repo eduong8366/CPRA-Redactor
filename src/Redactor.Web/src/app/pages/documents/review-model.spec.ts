@@ -7,10 +7,12 @@ import {
   noTextValue,
   pageOfOffset,
   nextPendingIndex,
+  pageList,
   pageRange,
   pendingText,
   progressText,
   reviewRows,
+  sourceLabel,
   suggestionValue,
   textPages,
 } from './review-model';
@@ -224,5 +226,24 @@ describe('Review model', () => {
     const merged = insertSuggestions([phone, ssn], [middle, phone]);
 
     expect(merged.map((s) => s.id)).toEqual([1, 9, 2]);
+  });
+});
+
+describe('Who found a suggestion and page lists', () => {
+  it('labels rules, AI, both and manual redactions', () => {
+    expect(sourceLabel({ source: 'Rule', detectorId: 'rule:ssn' })).toBe('Rules');
+    expect(sourceLabel({ source: 'Llm', detectorId: 'llm:llm-1' })).toBe('AI');
+    expect(sourceLabel({ source: 'Rule', detectorId: 'rule:phone+llm:llm-1' })).toBe(
+      'Rules and AI',
+    );
+    expect(sourceLabel({ source: 'Manual', detectorId: 'manual:text' })).toBe(
+      'Added by a reviewer',
+    );
+  });
+
+  it('writes pages as runs of consecutive numbers', () => {
+    expect(pageList([3])).toBe('3');
+    expect(pageList([2, 1, 5, 6, 7, 2])).toBe('1–2, 5–7');
+    expect(pageList([])).toBe('');
   });
 });

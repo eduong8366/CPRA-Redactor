@@ -19,7 +19,7 @@ namespace Redactor.Infrastructure.Exports;
 /// the redacted file independently of how it was made, with two extractors (PdfPig and iText), the raw bytes,
 /// the object tree and the drawing operations. Reports carry counts, pages and suggestion ids, never values.
 /// </summary>
-public sealed class ExportVerifier : IExportVerifier
+public sealed partial class ExportVerifier : IExportVerifier
 {
     /// <summary>A glyph whose centre is this far inside a box counts as under it.</summary>
     private const double UnderBoxInset = 1.0;
@@ -284,6 +284,11 @@ public sealed class ExportVerifier : IExportVerifier
     {
         var chunks = new List<byte[]>();
         var skipped = new HashSet<PdfObject>(ReferenceEqualityComparer.Instance);
+
+        // The Info dictionary may only hold iText's Producer and two dates (structure.hidden checks that the dates
+        // are dates). The writer stamps the time of the export, which can contain a redacted number by chance
+        // ("D:20261229 22' holds "2292"), so well-formed dates are not searched; anything else in Info is.
+        var info = document.GetTrailer().GetAsDictionary(PdfName.Info);
         var content = new HashSet<PdfObject>(ReferenceEqualityComparer.Instance);
 
         for (var number = 1; number <= document.GetNumberOfPages(); number++)
@@ -334,7 +339,14 @@ public sealed class ExportVerifier : IExportVerifier
                 }
             }
 
-            if (obj is not null)
+            if (obj is not null && ReferenceEquals(obj, info))
+            {
+                foreach (var key in info.KeySet().Where(k => !IsTimestamp(info, k)))
+                {
+                    CollectStrings(info.Get(key, false), chunks, depth: 1);
+                }
+            }
+            else if (obj is not null)
             {
                 CollectStrings(obj, chunks, depth: 0);
             }
@@ -466,6 +478,18 @@ public sealed class ExportVerifier : IExportVerifier
         return fonts;
     }
 
+    /// <summary>
+    /// A CreationDate or ModDate entry that is a PDF date (<c>D:YYYYMMDDHHmmSS</c>, optionally with a time zone)
+    /// and nothing more, so it cannot carry document text. Any other key is never a timestamp.
+    /// </summary>
+    private static bool IsTimestamp(PdfDictionary info, PdfName key) =>
+        (PdfName.CreationDate.Equals(key) || PdfName.ModDate.Equals(key))
+        && info.Get(key, false) is PdfString value
+        && PdfDate().IsMatch(value.ToUnicodeString());
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^D:\d{4}(\d{2}){0,5}(Z|[+\-]\d{2}'?(\d{2}'?)?)?$")]
+    private static partial System.Text.RegularExpressions.Regex PdfDate();
+
     private static VerificationCheck HiddenContent(PdfDocument document)
     {
         var problems = new SortedSet<string>(StringComparer.Ordinal);
@@ -475,6 +499,12 @@ public sealed class ExportVerifier : IExportVerifier
             foreach (var key in info.KeySet().Select(k => k.GetValue()).Where(k => !AllowedInfoKeys.Contains(k)))
             {
                 problems.Add($"Info/{key}");
+            }
+
+            // The raw-byte scan skips well-formed dates, so a date field must not hold anything else.
+            foreach (var key in new[] { PdfName.CreationDate, PdfName.ModDate }.Where(k => info.ContainsKey(k) && !IsTimestamp(info, k)))
+            {
+                problems.Add($"Info/{key.GetValue()} (not a date)");
             }
         }
 

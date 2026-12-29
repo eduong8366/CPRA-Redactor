@@ -71,6 +71,8 @@ export interface ReviewRow {
   /** "2", or "3–4" for a value that continues on the next page. */
   pageText: string;
   confidence: string;
+  /** Who found it: "Rules", "AI", "Rules and AI" or "Added by a reviewer". */
+  source: string;
   style: CategoryStyle;
 }
 
@@ -95,6 +97,7 @@ export function reviewRows(suggestions: Suggestion[], text: DocumentText): Revie
       pages,
       pageText: pageRange(pages),
       confidence: s.confidence === null ? 'Not given' : `${Math.round(s.confidence * 100)}%`,
+      source: sourceLabel(s),
       style: categoryStyle(s.category),
     };
   });
@@ -314,4 +317,33 @@ export function pageOfOffset(text: DocumentText, offset: number): number {
     }
   }
   return page;
+}
+
+/** Who found a suggestion. A value both the rules and the AI found is one suggestion with both detector ids. */
+export function sourceLabel(s: Pick<Suggestion, 'source' | 'detectorId'>): string {
+  if (s.source === 'Manual') {
+    return 'Added by a reviewer';
+  }
+  const ids = (s.detectorId ?? '').split('+');
+  const rules = ids.some((id) => id.startsWith('rule:'));
+  const ai = ids.some((id) => id.startsWith('llm:'));
+  if (rules && ai) {
+    return 'Rules and AI';
+  }
+  return s.source === 'Llm' || ai ? 'AI' : 'Rules';
+}
+
+/** "3", "1–2, 5": pages as runs of consecutive numbers. */
+export function pageList(pages: number[]): string {
+  const sorted = [...new Set(pages)].sort((a, b) => a - b);
+  const runs: string[] = [];
+  for (let i = 0; i < sorted.length;) {
+    let j = i;
+    while (j + 1 < sorted.length && sorted[j + 1] === sorted[j] + 1) {
+      j++;
+    }
+    runs.push(i === j ? `${sorted[i]}` : `${sorted[i]}–${sorted[j]}`);
+    i = j + 1;
+  }
+  return runs.join(', ');
 }

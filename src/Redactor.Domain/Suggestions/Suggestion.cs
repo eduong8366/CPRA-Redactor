@@ -10,6 +10,8 @@ public enum DetectionRunKind
 public sealed class DetectionRun
 {
     public const int VersionMaxLength = 50;
+    public const int ProviderMaxLength = 50;
+    public const int ModelMaxLength = 100;
 
     private DetectionRun()
     {
@@ -30,6 +32,75 @@ public sealed class DetectionRun
 
     public int SuggestionCount { get; private set; }
 
+    /// <summary>For an AI run: the provider, such as <c>ollama</c> or <c>fake</c>.</summary>
+    public string? Provider { get; private set; }
+
+    /// <summary>For an AI run: the model name the provider reported.</summary>
+    public string? Model { get; private set; }
+
+    public int ChunkCount { get; private set; }
+
+    /// <summary>Chunks whose reply was not used: malformed after the repair, a failed call, or over budget.</summary>
+    public int FailedChunks { get; private set; }
+
+    public int CachedChunks { get; private set; }
+
+    public int InputTokens { get; private set; }
+
+    public int OutputTokens { get; private set; }
+
+    public decimal? EstimatedCostUsd { get; private set; }
+
+    /// <summary>Values the model named that were not found in the text it was shown; never stored as suggestions.</summary>
+    public int UnlocatableCount { get; private set; }
+
+    /// <summary>The pages of failed chunks, which a reviewer must read without AI help.</summary>
+    public IReadOnlyList<int> FailedPages { get; private set; } = [];
+
+    /// <summary>The pages of chunks with unlocatable findings.</summary>
+    public IReadOnlyList<int> UnlocatablePages { get; private set; } = [];
+
+    public bool Incomplete => FailedChunks > 0;
+
+    public static DetectionRun CompletedLlm(
+        int documentId,
+        string promptVersion,
+        string provider,
+        string model,
+        LlmRunStatistics statistics,
+        DateTime startedAtUtc,
+        DateTime completedAtUtc)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(promptVersion);
+        ArgumentException.ThrowIfNullOrWhiteSpace(provider);
+        ArgumentException.ThrowIfNullOrWhiteSpace(model);
+        ArgumentNullException.ThrowIfNull(statistics);
+        ArgumentOutOfRangeException.ThrowIfNegative(statistics.SuggestionCount);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(statistics.FailedChunks, statistics.ChunkCount);
+        return new DetectionRun
+        {
+            DocumentId = documentId,
+            Kind = DetectionRunKind.Llm,
+            Version = promptVersion,
+            Provider = Truncate(provider, ProviderMaxLength),
+            Model = Truncate(model, ModelMaxLength),
+            SuggestionCount = statistics.SuggestionCount,
+            ChunkCount = statistics.ChunkCount,
+            FailedChunks = statistics.FailedChunks,
+            CachedChunks = statistics.CachedChunks,
+            InputTokens = statistics.InputTokens,
+            OutputTokens = statistics.OutputTokens,
+            EstimatedCostUsd = statistics.EstimatedCostUsd,
+            UnlocatableCount = statistics.UnlocatableCount,
+            FailedPages = statistics.FailedPages.Distinct().Order().ToList(),
+            UnlocatablePages = statistics.UnlocatablePages.Distinct().Order().ToList(),
+            StartedAtUtc = startedAtUtc,
+            CompletedAtUtc = completedAtUtc,
+        };
+    }
+
+    private static string Truncate(string value, int max) => value.Length <= max ? value : value[..max];
+
     public static DetectionRun CompletedRules(int documentId, string version, int suggestionCount, DateTime startedAtUtc, DateTime completedAtUtc)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(version);
@@ -45,6 +116,19 @@ public sealed class DetectionRun
         };
     }
 }
+
+/// <summary>What an AI detection run did, for <see cref="DetectionRun.CompletedLlm"/>.</summary>
+public sealed record LlmRunStatistics(
+    int SuggestionCount,
+    int ChunkCount,
+    int FailedChunks,
+    int CachedChunks,
+    int InputTokens,
+    int OutputTokens,
+    decimal? EstimatedCostUsd,
+    int UnlocatableCount,
+    IReadOnlyList<int> FailedPages,
+    IReadOnlyList<int> UnlocatablePages);
 
 public enum SuggestionSource
 {

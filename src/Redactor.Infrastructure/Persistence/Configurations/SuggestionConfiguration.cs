@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Redactor.Detection;
 using Redactor.Detection.Rules;
 using Redactor.Domain.Documents;
@@ -37,6 +38,12 @@ internal sealed class DetectionRunConfiguration : IEntityTypeConfiguration<Detec
         builder.HasKey(r => r.Id);
         builder.Property(r => r.Kind).HasConversion<string>().HasMaxLength(10).IsUnicode(false);
         builder.Property(r => r.Version).HasMaxLength(DetectionRun.VersionMaxLength).IsUnicode(false);
+        builder.Property(r => r.Provider).HasMaxLength(DetectionRun.ProviderMaxLength).IsUnicode(false);
+        builder.Property(r => r.Model).HasMaxLength(DetectionRun.ModelMaxLength).IsUnicode(false);
+        builder.Property(r => r.EstimatedCostUsd).HasPrecision(12, 6);
+        builder.Property(r => r.FailedPages).HasConversion(PageList.Converter, PageList.Comparer).HasMaxLength(400).IsUnicode(false);
+        builder.Property(r => r.UnlocatablePages).HasConversion(PageList.Converter, PageList.Comparer).HasMaxLength(400).IsUnicode(false);
+        builder.Ignore(r => r.Incomplete);
         builder.HasIndex(r => r.DocumentId);
 
         builder.HasOne<Document>()
@@ -117,4 +124,17 @@ internal sealed class SuggestionRegionConfiguration : IEntityTypeConfiguration<S
         builder.HasKey(r => r.Id);
         builder.HasIndex(r => r.SuggestionId);
     }
+}
+
+/// <summary>Page numbers stored as "1,2,5": a few integers read together with the row.</summary>
+internal static class PageList
+{
+    public static ValueConverter<IReadOnlyList<int>, string> Converter { get; } = new(
+        v => string.Join(',', v.Select(p => p.ToString(System.Globalization.CultureInfo.InvariantCulture))),
+        v => v.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(p => int.Parse(p, System.Globalization.CultureInfo.InvariantCulture)).ToList());
+
+    public static ValueComparer<IReadOnlyList<int>> Comparer { get; } = new(
+        (a, b) => a!.SequenceEqual(b!),
+        v => v.Aggregate(0, HashCode.Combine),
+        v => v.ToList());
 }

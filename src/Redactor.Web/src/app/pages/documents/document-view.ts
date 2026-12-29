@@ -50,6 +50,7 @@ import {
   statusMeanings,
   statusSymbols,
   statusWords,
+  pageList,
   textPages,
 } from './review-model';
 import { ReviewKeys, reviewKeysSentence, ReviewKeySettingsForm } from './review-keys';
@@ -124,6 +125,7 @@ export class DocumentView {
   protected readonly statusWords = statusWords;
   protected readonly statusSymbols = statusSymbols;
   protected readonly statusMeanings = statusMeanings;
+  protected readonly pageList = pageList;
 
   protected readonly doc = signal<DocumentSummary | null>(null);
   protected readonly loadError = signal<string | null>(null);
@@ -131,6 +133,7 @@ export class DocumentView {
   protected readonly announcement = signal('');
   protected readonly busy = signal(false);
   protected readonly confirmingDelete = signal(false);
+  protected readonly acknowledging = signal(false);
 
   protected readonly view = signal<View>('text');
 
@@ -216,6 +219,9 @@ export class DocumentView {
   /** Documents extracted before rule detection existed have no detection run. */
   protected readonly neverChecked = computed(() => this.suggestions()?.runs.length === 0);
 
+  /** How AI detection went; null when it did not run. */
+  protected readonly ai = computed(() => this.suggestions()?.ai ?? null);
+
   protected readonly rulesVersion = computed(
     () => this.suggestions()?.runs.find((r) => r.kind === 'Rules')?.version ?? null,
   );
@@ -268,6 +274,7 @@ export class DocumentView {
   private readonly deleteButton = viewChild<ElementRef<HTMLButtonElement>>('deleteButton');
   private readonly confirmButton = viewChild<ElementRef<HTMLButtonElement>>('confirmButton');
   private readonly textLines = viewChild<ElementRef<HTMLElement>>('textLines');
+  private readonly aiHeading = viewChild<ElementRef<HTMLElement>>('aiHeading');
   private readonly manualForm = viewChild(ManualRedaction);
   private poll: Subscription | null = null;
 
@@ -652,6 +659,31 @@ export class DocumentView {
         this.announcement.set(`${fresh.fileName} queued for processing again.`);
       },
       error: (e: unknown) => this.fail(e),
+    });
+  }
+
+  /** Records that the reviewer read the pages AI detection missed; submitting needs it. */
+  protected acknowledgeAi(): void {
+    const d = this.doc();
+    if (!d || this.acknowledging()) {
+      return;
+    }
+    this.acknowledging.set(true);
+    this.actionError.set(null);
+    this.documents.acknowledgeAiIncomplete(d.id).subscribe({
+      next: (ai) => {
+        this.acknowledging.set(false);
+        this.suggestions.update((list) => (list ? { ...list, ai } : list));
+        this.announcement.set(
+          `Confirmed: you read ${ai.failedPages.length === 1 ? 'page' : 'pages'} ${pageList(ai.failedPages)}. The review can be submitted once every suggestion is decided.`,
+        );
+        // The button is gone: keep focus in the same place, on the banner.
+        afterNextRender(() => this.aiHeading()?.nativeElement.focus(), { injector: this.injector });
+      },
+      error: (e: unknown) => {
+        this.acknowledging.set(false);
+        this.fail(e);
+      },
     });
   }
 

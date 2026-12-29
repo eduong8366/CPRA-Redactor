@@ -13,6 +13,7 @@ function state(overrides: Partial<WorkflowState> = {}): WorkflowState {
     submittedByUserName: null,
     submittedAtUtc: null,
     pending: 0,
+    needsAiAcknowledgement: false,
     canSubmit: true,
     canDecide: false,
     cannotApproveReason: null,
@@ -100,6 +101,13 @@ describe('Approval and export panel', () => {
     box.dispatchEvent(new Event('input'));
     await fixture.whenStable();
   }
+
+  it('says that pages the AI missed must be confirmed before submitting', async () => {
+    await loaded(state({ needsAiAcknowledgement: true, canSubmit: false }));
+
+    expect(el().textContent).toContain('AI detection did not check every page.');
+    expect(button('Submit for approval')).toBeUndefined();
+  });
 
   it('says how many suggestions are pending and offers no submit until they are decided', async () => {
     await loaded(state({ pending: 3, canSubmit: false }));

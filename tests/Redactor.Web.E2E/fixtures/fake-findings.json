@@ -1,0 +1,20 @@
+{
+  "_note": "Fake AI provider fixture for the end-to-end tests. Small on purpose: the S8 keyboard demo redacts a name by hand that neither the rules nor this fixture find. Chunks of dev-008 fail, to test the AI-incomplete banner.",
+  "fail_when_chunk_contains": [
+    "levetiracetam"
+  ],
+  "findings": [
+    {
+      "category": "PERSON_NAME",
+      "text": "Maria Adeyemi",
+      "reason": "A private person named in the case.",
+      "confidence": 0.85
+    },
+    {
+      "category": "MEDICAL",
+      "text": "type 2 diabetes",
+      "reason": "A health condition.",
+      "confidence": 0.8
+    }
+  ]
+}

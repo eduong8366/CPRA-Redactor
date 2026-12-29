@@ -22,6 +22,7 @@ public static class AuditActions
     public const string SuggestionAcceptedAll = "suggestion.accept_all";
     public const string SuggestionAddedManually = "suggestion.add_manual";
     public const string SuggestionRemovedManually = "suggestion.remove_manual";
+    public const string AiIncompleteAcknowledged = "document.acknowledge_ai_incomplete";
     public const string DocumentSubmitted = "document.submit";
     public const string DocumentApproved = "document.approve";
     public const string DocumentReturned = "document.return";

@@ -1,0 +1,1568 @@
+{
+  "_note": "Fixture for the Fake AI provider: the sensitive names, home addresses and medical details of the synthetic dev split. It finds exactly these values, so it measures nothing about a real model. A chunk containing a word in fail_when_chunk_contains fails as if the provider were down, to show the AI-incomplete banner (dev-008).",
+  "fail_when_chunk_contains": [
+    "levetiracetam"
+  ],
+  "findings": [
+    {
+      "category": "HOME_ADDRESS",
+      "text": "1008 Driftwood Lane, Unit C Oak Valley, CA 95895",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "1048 Orchard Lane, Apt 4B Willow Creek, CA 95894",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "1246 Primrose Circle, North Riverbend, CA 95897",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "1492 Juniper Way Cedar Grove, CA 95896",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "1656 Juniper Way, Riverbend, CA 95898",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "1677 Juniper Way, Riverbend, CA 95899",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "1847 Manzanita Way Cedar Grove, CA 95896",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "192 Cottonwood Court, Unit 12, Riverbend, CA 95898",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "2125 Driftwood Lane, North Riverbend, CA 95897",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "2159 Buckeye Court, Unit 105 North Riverbend, CA 95897",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "2234 Sutterville Road, Unit 105 Riverbend, CA 95898",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "2292 Arden Way, Unit C Riverbend, CA 95899",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "2441 Fulton Avenue, Apt 3, Riverbend, CA 95899",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "2672 Arden Way Cedar Grove, CA 95896",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "2678 Cottonwood Court, Apt 210, Oak Valley, CA 95895",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "2700 Magnolia Avenue, Oak Valley, CA 95895",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "2708 Primrose Circle, Unit 105 Willow Creek, CA 95894",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "2916 Sierra Vista Lane, Apt 210, Willow Creek, CA 95894",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "3360 Willowbrook Drive, Cedar Grove, CA 95896",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "3736 Cottonwood Court, Unit C, Cedar Grove, CA 95896",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "3739 Valley Oak Drive, Willow Creek, CA 95894",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "3919 Riverside Boulevard Oak Valley, CA 95895",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "3974 Orchard Lane Riverbend, CA 95898",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "4095 Valley Oak Drive, Unit 12, Willow Creek, CA 95894",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "4265 Cottonwood Court, Cedar Grove, CA 95896",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "4384 Sutterville Road, North Riverbend, CA 95897",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "4504 Manzanita Way, Unit 105 Riverbend, CA 95898",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "4571 Fulton Avenue Willow Creek, CA 95894",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "4591 Arden Way, Unit 12 Riverbend, CA 95899",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "4752 Willowbrook Drive, Unit 12, Riverbend, CA 95899",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "5041 Driftwood Lane, Cedar Grove, CA 95896",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "5147 Sierra Vista Lane, Riverbend, CA 95899",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "5202 Primrose Circle, Riverbend, CA 95899",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "5314 Sutterville Road North Riverbend, CA 95897",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "5362 Orchard Lane, North Riverbend, CA 95897",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "5622 Fulton Avenue, North Riverbend, CA 95897",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "5764 Alder Creek Road Oak Valley, CA 95895",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "5782 Arden Way, Riverbend, CA 95898",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "5796 Manzanita Way, Riverbend, CA 95899",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "590 Alder Creek Road, Cedar Grove, CA 95896",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "590 Cottonwood Court, Oak Valley, CA 95895",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "6149 Poplar Street, Apt 3, Willow Creek, CA 95894",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "6158 Quail Run Court, Riverbend, CA 95899",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "6234 Manzanita Way North Riverbend, CA 95897",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "6377 Willowbrook Drive, Riverbend, CA 95898",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "6397 Canal Street North Riverbend, CA 95897",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "6425 Quail Run Court, Willow Creek, CA 95894",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "6642 Canal Street, Cedar Grove, CA 95896",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "6955 Alder Creek Road, Riverbend, CA 95899",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "7078 Larkspur Lane, Unit 12 Riverbend, CA 95898",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "7362 Orchard Lane, Riverbend, CA 95899",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "7448 Willowbrook Drive, Apt 3 Willow Creek, CA 95894",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "7531 Tamarack Drive, Oak Valley, CA 95895",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "7643 Buckeye Court, Willow Creek, CA 95894",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "7862 Cottonwood Court Oak Valley, CA 95895",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "7897 Willowbrook Drive Riverbend, CA 95898",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "8064 Arden Way, North Riverbend, CA 95897",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "8097 Laurel Drive, Riverbend, CA 95898",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "817 Quail Run Court, Willow Creek, CA 95894",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "8209 Sycamore Lane, Cedar Grove, CA 95896",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "8250 Primrose Circle North Riverbend, CA 95897",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "8612 Juniper Way, Apt 3, Oak Valley, CA 95895",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "8650 Canal Street, Unit C Oak Valley, CA 95895",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "8719 Valley Oak Drive, Oak Valley, CA 95895",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "8747 Orchard Lane, Unit C, Riverbend, CA 95898",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "880 Sierra Vista Lane, Unit 12, Oak Valley, CA 95895",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "8929 Mission Avenue North Riverbend, CA 95897",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "9033 Sierra Vista Lane Oak Valley, CA 95895",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "9140 Primrose Circle, Riverbend, CA 95899",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "939 Manzanita Way, Unit C, Riverbend, CA 95899",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "9568 Quail Run Court, Willow Creek, CA 95894",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "9680 Driftwood Lane Willow Creek, CA 95894",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "HOME_ADDRESS",
+      "text": "9821 Larkspur Lane, Apt 3 Riverbend, CA 95899",
+      "reason": "A private person's home or mailing address.",
+      "confidence": 0.85
+    },
+    {
+      "category": "MEDICAL",
+      "text": "a CPAP device at night",
+      "reason": "Describes a person's health condition or treatment.",
+      "confidence": 0.85
+    },
+    {
+      "category": "MEDICAL",
+      "text": "a herniated lumbar disc",
+      "reason": "Describes a person's health condition or treatment.",
+      "confidence": 0.85
+    },
+    {
+      "category": "MEDICAL",
+      "text": "a torn rotator cuff",
+      "reason": "Describes a person's health condition or treatment.",
+      "confidence": 0.85
+    },
+    {
+      "category": "MEDICAL",
+      "text": "asthma",
+      "reason": "Describes a person's health condition or treatment.",
+      "confidence": 0.85
+    },
+    {
+      "category": "MEDICAL",
+      "text": "carpal tunnel syndrome",
+      "reason": "Describes a person's health condition or treatment.",
+      "confidence": 0.85
+    },
+    {
+      "category": "MEDICAL",
+      "text": "Crohn's disease",
+      "reason": "Describes a person's health condition or treatment.",
+      "confidence": 0.85
+    },
+    {
+      "category": "MEDICAL",
+      "text": "early-stage breast cancer",
+      "reason": "Describes a person's health condition or treatment.",
+      "confidence": 0.85
+    },
+    {
+      "category": "MEDICAL",
+      "text": "epilepsy",
+      "reason": "Describes a person's health condition or treatment.",
+      "confidence": 0.85
+    },
+    {
+      "category": "MEDICAL",
+      "text": "gabapentin 300 mg",
+      "reason": "Describes a person's health condition or treatment.",
+      "confidence": 0.85
+    },
+    {
+      "category": "MEDICAL",
+      "text": "levetiracetam",
+      "reason": "Describes a person's health condition or treatment.",
+      "confidence": 0.85
+    },
+    {
+      "category": "MEDICAL",
+      "text": "major depressive disorder",
+      "reason": "Describes a person's health condition or treatment.",
+      "confidence": 0.85
+    },
+    {
+      "category": "MEDICAL",
+      "text": "metformin 500 mg twice daily",
+      "reason": "Describes a person's health condition or treatment.",
+      "confidence": 0.85
+    },
+    {
+      "category": "MEDICAL",
+      "text": "migraine with aura",
+      "reason": "Describes a person's health condition or treatment.",
+      "confidence": 0.85
+    },
+    {
+      "category": "MEDICAL",
+      "text": "obstructive sleep apnea",
+      "reason": "Describes a person's health condition or treatment.",
+      "confidence": 0.85
+    },
+    {
+      "category": "MEDICAL",
+      "text": "post-traumatic stress disorder",
+      "reason": "Describes a person's health condition or treatment.",
+      "confidence": 0.85
+    },
+    {
+      "category": "MEDICAL",
+      "text": "prednisone 20 mg",
+      "reason": "Describes a person's health condition or treatment.",
+      "confidence": 0.85
+    },
+    {
+      "category": "MEDICAL",
+      "text": "rheumatoid arthritis",
+      "reason": "Describes a person's health condition or treatment.",
+      "confidence": 0.85
+    },
+    {
+      "category": "MEDICAL",
+      "text": "type 2 diabetes",
+      "reason": "Describes a person's health condition or treatment.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Aaliyah Bernier",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Abdullah",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Adeyemi",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Andrei Fahey",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Andrei Price",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Anne-Marie Corkery",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Anne-Marie Jefferson",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Arden Kassulke",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Arjun Gallagher-Delgado",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Arjun Ortiz",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Arjun Washington",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Austin Morales",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Bao Lueilwitz",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Bao Nguyen",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Beier",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Bernier",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Bethel Stroman",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Black",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Carlee Khan",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Chen",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Chinedu Garcia",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Ciara Senger",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Corkery",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Cortney Wong-Lee",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Curt Wehner",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Darien Grady",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Daron Feeney",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Davis",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Davon Kohler",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Dawn Small",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Dawn Young",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Declan Black",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Delgado-Smith",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "DeShawn Daugherty",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "DeShawn Morales",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Diego Block",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Diego Nguyen",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Dmitri Beier",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Dmitri Okafor",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "DuBuque",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Elena Hermann",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Elena Sandhu",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Elena Tran",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Esperanza Small",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Faith Tanaka",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Fatima Runolfsdottir",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Finn Orn",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Gallagher",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Gallagher-Delgado",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Gerson Jakubowski",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Gibson",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Grace Abdullah",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Grace Delgado-Smith",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Green",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Guadalupe Ivanova",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Hadley Powlowski",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Hana Gallagher",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Hana Kowalski-Nakamura",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Hana O'Brien",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Harvey Swaniawski",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Hayley Schamberger",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Hermann",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Hernandez",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Hernandez-Reyes",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Hope Witting",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Ian Hirthe",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Isabelle Davis",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Jaskolski",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Jean-Luc Rich",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Jefferson",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Jo-Ellen Sandhu",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Jose Chen",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Jose Trantow",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Kassulke",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Kemmer",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Kenji Pham",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Khan",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Klocko",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Korey Jaskolski",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Koss",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Kowalski",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Kowalski-Nakamura",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Kris",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Labadie",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Laney Green",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Lavinia Price",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Lea Satterfield",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Leilani Washington",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Lelah Altenwerth",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Leopold Ivanova-Nakamura",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Linh Sandhu",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Lorenzo Khan",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Lucia Nguyen",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Lueilwitz",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Luis Patel",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Lyric Simonis",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "MacLeod",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "MacLeod-Reyes",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Maria Adeyemi",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Maria Krajcik",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Maria Thiel",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Marina Espinoza",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Mark Koss",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Mary-Kate Khan",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Mateo Novak",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Mateo Treutel",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Mei Ullrich",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Montana Novak",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Morales",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Ngozi Gibson",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Ngozi Swift",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Nguyen",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Novak",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "O'Brien",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Okafor",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Olen Kowalski",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Omar DuBuque",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Omar Hernandez-Reyes",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Orn",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Patel",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Pham",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Piper Shanahan",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Powlowski",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Price",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Priya Hernandez",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Queen Sharma-Tran",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Raphael Novak",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Rich",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Richie Tanaka",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Rico Adeyemi",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Roma Villanueva",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Rose MacLeod",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Roslyn Nader",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Ryan",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Sandhu",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Sandy Wong",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Santiago Hernandez-Reyes",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Sasha Klocko",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Satterfield",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Senger",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Sharma-Tran",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Simonis",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Small",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Stephon Beer",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Svetlana Ryan",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Swaniawski",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Swift",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Tamika MacGyver",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Tanaka",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Thi Labadie",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Thiel",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Tillman MacLeod-Reyes",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Tran",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Treutel",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Tuan Gorczany",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Tuan Rich",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Ullrich",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Valentina Espinoza-Tran",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Vilma Farrell",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Washington",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Will Kris",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Witting",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Wong",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Wong-Lee",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Yasmeen Kemmer",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Yesenia Abdullah",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Yesenia Washington",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Young",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.7
+    },
+    {
+      "category": "PERSON_NAME",
+      "text": "Zaria Gallagher",
+      "reason": "Named as a private person, not as staff acting in their role.",
+      "confidence": 0.85
+    }
+  ]
+}

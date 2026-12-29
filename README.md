@@ -4,7 +4,7 @@ A review tool for California Public Records Act (CPRA) responses. Staff upload a
 
 > **The software suggests; a person decides.** Nothing is redacted or released without human approval. Suggestions are not legal advice. This is a portfolio project that uses **synthetic data only**.
 
-**Status:** in development. See the [design and implementation plan](docs/design-plan.md) and the [roadmap](docs/roadmap.md).
+**Status:** in development (rules, AI detection with local providers, review, approval and verified export work; Azure and the AI evaluation are next). See the [design and implementation plan](docs/design-plan.md) and the [roadmap](docs/roadmap.md).
 
 ## Planned features (v1)
 - Upload of text-based PDFs, with text extraction that keeps word-level page coordinates
@@ -67,7 +67,7 @@ cd src/Redactor.Web
 npm run lint && npm run test:ci  # frontend
 ```
 
-The Playwright and axe suite in `tests/Redactor.Web.E2E` starts the API with its own database and checks every page for WCAG 2.1 AA violations, the review flow with the keyboard only, the approval and export flow, reflow at 320 px and forced colors. See [docs/accessibility.md](docs/accessibility.md) for how to run it and for the manual NVDA script.
+The Playwright and axe suite in `tests/Redactor.Web.E2E` starts the API with its own database and checks every page for WCAG 2.1 AA violations, the review flow with the keyboard only, AI suggestions and the AI-incomplete banner (with the Fake provider), the approval and export flow, reflow at 320 px and forced colors. See [docs/accessibility.md](docs/accessibility.md) for how to run it and for the manual NVDA script.
 
 API integration tests create a throwaway database for each test fixture. They use LocalDB on Windows, a Testcontainers SQL Server elsewhere (CI), or the server in `REDACTOR_TEST_SQL` (a connection string, or `container` to force Docker).
 
@@ -114,7 +114,7 @@ dotnet run --project tools/Redactor.SyntheticData -- show dev-010            # a
 Labels are offsets into the text the application's own extractor produces. Generation fails if any value cannot be found there. Values that wrap across lines, break inside a table cell or continue on the next page are tagged, so the evaluation can report them separately. See the [labeling guide](docs/labeling-guide.md) and [ADR 0007](docs/adr/0007-synthetic-dataset-and-gold-labels.md).
 
 ## Detection and evaluation
-After extraction, the worker runs pattern rules for Social Security, phone, card, bank account, routing and driver's license numbers, email addresses and dates of birth. Checksums (Luhn, ABA), validity checks and nearby labels (just before the value, to its left, or the table column header) keep look-alikes such as case numbers out. Each suggestion stores offsets and page rectangles built from letter boxes, never the text; the document page lists them. Names, home addresses and medical details are left to the AI detector (S10). See [ADR 0008](docs/adr/0008-rule-detection-and-evaluation.md).
+After extraction, the worker runs pattern rules for Social Security, phone, card, bank account, routing and driver's license numbers, email addresses and dates of birth. Checksums (Luhn, ABA), validity checks and nearby labels (just before the value, to its left, or the table column header) keep look-alikes such as case numbers out. Each suggestion stores offsets and page rectangles built from letter boxes, never the text; the document page lists them. Names, home addresses and medical details are left to the AI detector, below. See [ADR 0008](docs/adr/0008-rule-detection-and-evaluation.md).
 
 ```bash
 dotnet run --project tools/Redactor.Eval -- --split dev   # writes docs/eval/rules-only-dev.md and .json
@@ -122,10 +122,25 @@ dotnet run --project tools/Redactor.Eval -- --split dev   # writes docs/eval/rul
 
 The rules-only baseline on the `dev` split: in the categories the rules cover, recall 100%, precision 66.8% (the false positives are offices' phone numbers and staff emails, which the labeling guide releases) and no leaked characters; over all categories, recall 40.9%. The full [report](docs/eval/rules-only-dev.md) lists every miss and false positive. The `test` split is held out for S11.
 
+### AI detection
+After the rules, an AI detector reads the document in chunks of about 2,000 tokens and suggests what needs context: names of private people, home addresses, medical details, and personal contact details as opposed to an office's. Each chunk is one call at temperature 0 with a strict JSON schema. The reply is validated again in code, and an unusable reply gets one repair call. Every value is located in the chunk it came from; a value that is not in the text is never a suggestion, and the reviewer is told how many there were and on which pages. A value both detectors find is one suggestion ("Found by: Rules and AI"). Replies are cached by chunk, prompt version and model, and a daily token budget and a per-document cap are enforced in code.
+
+If a chunk fails (the model is down, its reply stays malformed, or the budget runs out), the review screen shows **"AI detection incomplete for pages X–Y: review manually"**. The review cannot be submitted until a reviewer confirms reading those pages. Failures are never silent. See [ADR 0012](docs/adr/0012-ai-detector.md).
+
+Providers (`Llm:Provider`):
+
+| Provider | Use |
+|---|---|
+| `None` | The default outside Development: rules only, as before S10 |
+| `Fake` | The default in Development. Answers from [`data/llm/fake-findings.json`](data/llm/fake-findings.json), the dev split's names, addresses and medical details, so it finds exactly those values and measures nothing about a model. Its chunks of `dev-008.pdf` fail on purpose, which shows the incomplete banner |
+| `Ollama` | A local model, free. Install [Ollama](https://ollama.com), pull a model (for example `ollama pull qwen3:8b`), then run `dotnet run --project src/Redactor.Api --launch-profile http -- --Llm:Provider=Ollama --Llm:Model=qwen3:8b` |
+
+Azure OpenAI comes with S11. Supervisors can see token use against the daily budget at `GET /api/v1/llm/usage`.
+
 ## Review
 The document page is the review screen. Suggestions are listed in text order as a listbox: Tab reaches it once, the arrow keys, Home and End move, and A, R and U accept, reject or undo while it has focus (buttons do the same). After each decision the screen moves on to the next pending item and announces what is left ("Accepted item 3. 12 of 40 pending."). "Accept all occurrences" accepts the pending repeats of a value and leaves deliberate rejections alone. On the page images, every suggestion is drawn with a pattern and label for its category and an outline style and symbol for its status, never color alone. Selecting in the list, the text or the page selects in the others. Decisions use row versions (409 when someone else changed the suggestion first) and are audited without the values. See [ADR 0009](docs/adr/0009-review-decisions-and-review-screen.md).
 
-Reviewers add what the rules miss under **Add a redaction**: search for the text (case and line breaks ignored), tick the matches and choose a category. A mouse user can also select the text in the extracted text view. On the page images, **Draw a redaction box** covers a signature or a photo; the box is dragged with the mouse or moved and sized with the arrow keys. Manual redactions are accepted when added and can be removed. The single-key shortcuts can be turned off or remapped. See [ADR 0010](docs/adr/0010-manual-redactions-and-accessibility-testing.md).
+Reviewers add what the detectors miss under **Add a redaction**: search for the text (case and line breaks ignored), tick the matches and choose a category. A mouse user can also select the text in the extracted text view. On the page images, **Draw a redaction box** covers a signature or a photo; the box is dragged with the mouse or moved and sized with the arrow keys. Manual redactions are accepted when added and can be removed. The single-key shortcuts can be turned off or remapped. See [ADR 0010](docs/adr/0010-manual-redactions-and-accessibility-testing.md).
 
 ## Accessibility
 The target is WCAG 2.1 AA. axe runs on every page in CI with zero violations allowed. The keyboard shortcuts, the manual NVDA and keyboard test script and its results are in [docs/accessibility.md](docs/accessibility.md).

@@ -17,6 +17,7 @@ using Redactor.Infrastructure.Deadlines;
 using Redactor.Infrastructure.Documents;
 using Redactor.Infrastructure.Exports;
 using Redactor.Infrastructure.Identity;
+using Redactor.Infrastructure.Llm;
 using Redactor.Infrastructure.Persistence;
 using Redactor.Infrastructure.Requests;
 using Redactor.Infrastructure.Suggestions;
@@ -60,6 +61,7 @@ public static class DependencyInjection
         services.AddScoped<IExportService, ExportService>();
 
         AddDocuments(services, configuration);
+        services.AddLlm(configuration);
 
         return services;
     }

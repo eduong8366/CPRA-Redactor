@@ -203,7 +203,8 @@ public static class SpanLocator
         foreach (var hit in hits)
         {
             var windowStart = Math.Max(0, hit - context.Length - 40);
-            var at = text.LastIndexOf(context, hit, hit - windowStart, StringComparison.OrdinalIgnoreCase);
+            // The window is [windowStart, hit]: the context may start at the very beginning of the text.
+            var at = text.LastIndexOf(context, hit, hit - windowStart + 1, StringComparison.OrdinalIgnoreCase);
             if (at >= 0 && hit - (at + context.Length) < bestGap)
             {
                 bestGap = hit - (at + context.Length);

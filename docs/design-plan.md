@@ -242,7 +242,7 @@ Each milestone ends with a working demo and an update to [roadmap.md](roadmap.md
 *Demo:* Staff reviews, Supervisor approves, the export downloads; selecting or copying text under the black box yields nothing, and the verification report is shown.
 
 ### Phase D: AI layer and evaluation
-**S10 – LLM detector.**
+**S10 – LLM detector.** *(Done. Fake and Ollama providers; Ollama was not installed on the development machine, so no real model has run yet. See ADR 0012.)*
 - `IContextualDetector` on `IChatClient`, with a versioned prompt and a JSON schema.
 - Chunker, validation, repair retry, resilience pipeline, cache, token accounting and the daily budget guard.
 - Fake provider (fixture-driven, for tests) and Ollama provider (free local runs).

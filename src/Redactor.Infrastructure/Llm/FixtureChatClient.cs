@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.AI;
@@ -15,7 +17,8 @@ namespace Redactor.Infrastructure.Llm;
 public sealed class FixtureChatClient : IChatClient
 {
     public const string ProviderName = "fake";
-    public const string ModelName = "fixture";
+    /// <summary>The model name starts with this; a hash of the fixture follows, so an edited fixture is not answered from the cache.</summary>
+    public const string ModelPrefix = "fixture-";
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -24,7 +27,7 @@ public sealed class FixtureChatClient : IChatClient
 
     private readonly IReadOnlyList<Entry> entries;
     private readonly IReadOnlyList<string> failMarkers;
-    private readonly ChatClientMetadata metadata = new(ProviderName, null, ModelName);
+    private readonly ChatClientMetadata metadata;
 
     /// <param name="failWhenChunkContains">
     /// Words that make a chunk fail as if the provider were down (503), so the AI-incomplete path can be shown
@@ -39,7 +42,13 @@ public sealed class FixtureChatClient : IChatClient
             .Select(f => new Entry(f, SpanLocator.Normalize(f.Text)))
             .Where(e => e.Value.Length > 0)
             .ToList();
+        var content = string.Join("\n", entries.Select(e => FormattableString.Invariant($"{e.Finding.Category}|{e.Finding.Text}|{e.Finding.Reason}|{e.Finding.Confidence}")).Concat(failMarkers));
+        Model = ModelPrefix + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(content)))[..8];
+        metadata = new ChatClientMetadata(ProviderName, null, Model);
     }
+
+    /// <summary>The model name reported and recorded on runs: <see cref="ModelPrefix"/> and a hash of the fixture.</summary>
+    public string Model { get; }
 
     /// <summary>Reads a fixture: <c>{"findings": [{"category", "text", "reason", "confidence"}], "fail_when_chunk_contains": ["..."]}</c>.</summary>
     public static FixtureChatClient FromFile(string path)
@@ -66,7 +75,7 @@ public sealed class FixtureChatClient : IChatClient
 
         var response = new ChatResponse(new ChatMessage(ChatRole.Assistant, reply))
         {
-            ModelId = ModelName,
+            ModelId = Model,
             Usage = new UsageDetails
             {
                 InputTokenCount = (list.Sum(m => m.Text.Length) + 3) / 4,

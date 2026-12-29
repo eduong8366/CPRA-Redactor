@@ -131,7 +131,7 @@ public sealed class AiDetectionTests(AiApiFactory factory) : IClassFixture<AiApi
 
         var ai = list.Ai.ShouldNotBeNull();
         ai.Provider.ShouldBe("fake");
-        ai.Model.ShouldBe("fixture");
+        ai.Model.ShouldStartWith(FixtureChatClient.ModelPrefix);
         ai.PromptVersion.ShouldBe(ContextualPrompt.Version);
         ai.SuggestionCount.ShouldBe(2);
         ai.Incomplete.ShouldBeFalse();

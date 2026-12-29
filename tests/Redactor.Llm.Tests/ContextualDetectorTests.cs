@@ -330,3 +330,19 @@ public sealed class FixtureProviderTests
         }
     }
 }
+
+public sealed class FixtureModelNameTests
+{
+    [Fact]
+    public void The_model_name_changes_with_the_fixture_so_cached_replies_are_not_reused()
+    {
+        var a = new FixtureChatClient([new ContextualFinding(Categories.PersonName, "Dana Whitfield", null, "x", 0.8)]);
+        var same = new FixtureChatClient([new ContextualFinding(Categories.PersonName, "Dana Whitfield", null, "x", 0.8)]);
+        var other = new FixtureChatClient([new ContextualFinding(Categories.PersonName, "Dana Whitfield", null, "y", 0.8)]);
+
+        a.Model.ShouldStartWith(FixtureChatClient.ModelPrefix);
+        a.Model.Length.ShouldBe(FixtureChatClient.ModelPrefix.Length + 8);
+        same.Model.ShouldBe(a.Model);
+        other.Model.ShouldNotBe(a.Model);
+    }
+}

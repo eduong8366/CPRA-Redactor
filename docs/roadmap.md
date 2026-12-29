@@ -16,7 +16,7 @@ Each milestone ends with a working demo.
 | S9 | Approval workflow and true-redaction export with verification | ✅ Done |
 | S10 | LLM detector (local and fake providers) | ✅ Done |
 | S11 | AI evaluation (local model, no spending) | ⏭ Next |
-| S12 | Deploy to Azure | |
+| S12 | Deploy to Azure (free tiers only) | |
 | S13 | Documentation and polish (**v1 complete**) | |
 | S14 | v2: CPRA corpus and retrieval evaluation | |
 | S15 | v2: grounded explanations | |
@@ -130,6 +130,7 @@ Each milestone ends with a working demo.
 - Tune `llm-1` on dev only; log each change and its effect in `docs/eval/eval-log.md` and bump the prompt version.
 - Run the held-out test split once, at the end; write `docs/eval/comparison.md`. State that the numbers are for a local open model, not a hosted one.
 - Deferred until the user approves spending: the Azure OpenAI provider and Bicep from the original S11 plan, and an optional hosted-model comparison run (for example Claude Haiku 5.5, roughly under $1 for the whole eval). Revisit before S12.
+- Knock-on for S12 (see the design plan): free tiers only, and the deployed demo runs rules-only because a local model cannot be hosted on a free tier. B1 or anything billed needs approval first.
 - Run the NVDA script in `docs/accessibility.md` (steps 1–30) and record the results.
 
 ## Open issues

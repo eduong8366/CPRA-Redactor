@@ -25,7 +25,7 @@ The project's central measurement compares rules-only detection against rules pl
 | Rejected PDF options | Aspose and Syncfusion (paid, or a community license needing per-user keys); PDFsharp (MIT, no redaction, so hand-rewriting content streams is high risk); MuPDF.NET (AGPL, less mature .NET bindings) | |
 | Page rendering in UI | **pdf.js** (`pdfjs-dist`, Apache-2.0) canvas with an absolutely positioned highlight overlay | |
 | Synthetic PDFs | **Bogus** (MIT) for fake data, **QuestPDF** (Community license, free below $1M revenue) for layout | |
-| LLM abstraction | **Microsoft.Extensions.AI `IChatClient`** with a project `IContextualDetector` on top | The standard .NET swap point. Implementations: Azure OpenAI, Ollama (free local development) and Fake (tests). See [ADR 0003](adr/0003-llm-abstraction.md). |
+| LLM abstraction | **Microsoft.Extensions.AI `IChatClient`** with a project `IContextualDetector` on top | The standard .NET swap point. Implementations: Ollama (a free local model, used for development and the evaluation) and Fake (tests). A hosted provider such as Azure OpenAI is added only if spending is approved (see the cost policy below). See [ADR 0003](adr/0003-llm-abstraction.md). |
 | LLM output | Structured outputs (`json_schema`, strict), validated again with JsonSchema.Net plus domain checks | |
 | Resilience | `Microsoft.Extensions.Http.Resilience` (Polly): timeout, retry with backoff that honors `Retry-After`, circuit breaker | |
 | Auth | ASP.NET Core Identity, cookie auth plus antiforgery, roles `Staff` and `Supervisor`, seeded demo users | Microsoft Entra ID is a stretch goal. |
@@ -94,11 +94,12 @@ The project's central measurement compares rules-only detection against rules pl
 - A document with failed chunks shows a **"AI detection incomplete for pages X–Y — review manually"** banner and cannot be submitted until the reviewer acknowledges it. Failures are never silent.
 
 **Cost control:**
-- A mini-tier model, with rules running first.
+- **Cost policy: the project spends nothing.** The model runs locally through Ollama, and the cloud uses free tiers only. Anything billable (a hosted model, a paid App Service tier, storage beyond a free allowance) needs explicit approval first.
+- Rules run first; the model runs only on top of them.
 - Results cached by `(chunkHash, promptVersion, model)`.
-- Per-document page and token caps, and a daily token budget enforced in code.
-- Azure budget alerts at $5 and $10.
+- Per-document page and token caps, and a daily token budget enforced in code. With a local model they limit run time, and they would limit cost if a hosted provider is ever approved.
 - Token usage recorded on each `DetectionRun`.
+- If spending is approved later: a small hosted model and an Azure budget alert set before the first call.
 
 ---
 
@@ -250,19 +251,21 @@ Each milestone ends with a working demo and an update to [roadmap.md](roadmap.md
 
 *Demo:* with Ollama or the Fake provider, a document shows rule and AI suggestions with reasons and confidence.
 
-**S11 – Azure setup and AI evaluation.**
-- Create an Azure subscription (Azure for Students if eligible, otherwise pay-as-you-go with a budget alert).
-- Bicep creates the resource group and Azure OpenAI with a mini-model deployment, using Entra authentication with local keys disabled.
+**S11 – AI evaluation on a local model.** *(Changed on 2026-12-29: no spending, so no Azure OpenAI.)*
+- Install Ollama and pull a local model (8B class, with structured JSON output); record the exact model and tag in the evaluation log.
+- Add a `rules+llm` mode to the evaluation harness, using the Ollama provider. The Fake provider never produces evaluation numbers.
 - Run the evaluation on the development set, rules-only against rules plus AI, 3 runs each, reported as mean and range.
 - Do error analysis, and log each change and its effect in `docs/eval/eval-log.md`.
-- **Run the held-out test set once, at the end.** The reported results come from that run.
+- **Run the held-out test set once, at the end.** The reported results come from that run, and they are stated as results for a local open model.
+- Deferred until spending is approved: an Azure OpenAI provider with Bicep (Entra authentication, local keys disabled) and a comparison run on a hosted model.
 
 *Demo:* `docs/eval/comparison.md` with per-category tables and a chart.
 
 ### Phase E: Ship v1
 **S12 – Deploy.**
-- Bicep for App Service (F1, or B1 if F1 limits get in the way), the Azure SQL Database free offer, Storage (Blob, LRS, with a lifecycle rule deleting files after 7 days) and Application Insights (no request body capture).
-- Managed identity to SQL, Blob and OpenAI. `deploy.yml` signs in with GitHub OIDC, and EF migrations run as a bundle in the pipeline.
+- Free tiers only: Bicep for App Service F1, the Azure SQL Database free offer, Storage (Blob, LRS, with a lifecycle rule deleting files after 7 days) and Application Insights (no request body capture). Check each resource's free allowance before creating it; B1 or anything billed needs approval first.
+- The deployed demo runs rules-only: a local Ollama model cannot be hosted on a free tier, so AI detection stays off in the cloud unless a hosted provider is approved.
+- Managed identity to SQL and Blob. `deploy.yml` signs in with GitHub OIDC, and EF migrations run as a bundle in the pipeline.
 - Demo banner ("Synthetic data only. Not legal advice.") and upload caps.
 
 *Demo:* a live URL; log in with the demo accounts listed in the README.
@@ -274,7 +277,7 @@ Each milestone ends with a working demo and an update to [roadmap.md](roadmap.md
 - Confirm `VECTOR` support on the chosen SQL tier and record it in an ADR.
 - Ingest Gov. Code §§7920.000–7931.000 from leginfo, storing the URL and retrieval date, plus optional public sources such as the City AI policy.
 - Section-aware chunking: keep the section number and heading, and split long sections into subdivisions.
-- Embeddings with a current small embedding model, stored in SQL `VECTOR` columns.
+- Embeddings with a local embedding model through Ollama (no spending), stored in SQL `VECTOR` columns.
 - Hybrid retrieval: vector search plus SQL full-text, merged with reciprocal rank fusion.
 - A retrieval evaluation set of about 40 questions with expected sections, measuring recall@5 and MRR for vector-only against hybrid.
 
@@ -330,7 +333,8 @@ Each milestone ends with a working demo and an update to [roadmap.md](roadmap.md
 
 - **Synthetic data only.** Upload caps (10 MB, 30 pages), a demo banner, a demo login gate, and automatic purging of documents, exports, the LLM cache and blobs after 7 days (`PurgeAfter`, plus a Blob lifecycle rule).
 - **Logs:** never log document text, prompts or completions. Log IDs, hashes, token counts and latency. Turn off Application Insights request-body capture, and scrub exception messages that could contain document text.
-- **Azure OpenAI:**
+- **Local model:** Ollama runs on the development machine, so prompts and completions do not leave it.
+- **Azure OpenAI (only if a hosted provider is approved later):**
   - Prompts are not used for training.
   - **Abuse monitoring is on by default and can retain prompts and outputs for a period.** Turning it off ("modified abuse monitoring") requires Microsoft approval that is generally not available to individuals. That is acceptable here because all data is synthetic, and `privacy.md` documents it as a consideration for a real agency.
   - Stored-data features (stored completions, Assistants/threads, file uploads, Batch) are not used.
@@ -342,9 +346,9 @@ Each milestone ends with a working demo and an update to [roadmap.md](roadmap.md
   - gitleaks runs in CI (and optionally as a pre-commit hook), and local override files (`appsettings.*.local.json`) are gitignored.
 
 **Prerequisites:**
-- **Locally:** .NET 10 SDK, Node 24 LTS and the Angular CLI, Docker Desktop (for Testcontainers and SQL Server 2025 Developer), and optionally Ollama for a free local model.
-- **In the cloud, from S11:** an Azure subscription, Azure OpenAI access in that subscription, and an Entra app registration with federated credentials for GitHub.
-- **Expected cost:** about $0 to $5 in total for evaluation runs on a mini model, plus pennies for Blob storage. SQL and App Service fit in free tiers.
+- **Locally:** .NET 10 SDK, Node 24 LTS and the Angular CLI, Docker Desktop (for Testcontainers and SQL Server 2025 Developer), and Ollama with a local model (needed from S11).
+- **In the cloud, from S12:** an Azure subscription used on free tiers only, and an Entra app registration with federated credentials for GitHub. No Azure OpenAI.
+- **Expected cost:** $0. Anything billable needs approval first.
 
 ---
 
@@ -358,8 +362,9 @@ Each milestone ends with a working demo and an update to [roadmap.md](roadmap.md
 | LLM span-mapping failures (paraphrased spans, duplicates) | `context_before`, fuzzy matching, and the unlocatable metric tracked in the evaluation |
 | LLM nondeterminism makes metrics noisy | Temperature 0, 3 runs, report the range, and keep the held-out test set untouched until the end |
 | Prompts overfit to the synthetic templates | Held-out split; test-set templates use different phrasing |
-| Azure signup or OpenAI access delays (student subscriptions sometimes restrict services) | Ollama and Fake providers keep everything through S10 free and unblocked; Azure is first needed in S11 |
-| F1 App Service limits (CPU minutes, cold start) | Small documents; B1 during demo periods if needed (about $13 a month, and it can be stopped) |
+| A local 8B model is weaker than a hosted one, so AI recall is lower | Report the numbers as a local open model's; the provider interface lets a hosted model be compared later if spending is approved |
+| Azure signup delays or free-tier limits | The evaluation (S11) needs no Azure; Azure is first needed in S12 |
+| F1 App Service limits (CPU minutes, cold start) | Small documents; B1 (about $13 a month, and it can be stopped) only with approval |
 | CPRA rule change (AB 1821) | Effective-dated rules; verified in S3 |
 | Accessibility of a canvas-based viewer | The text view is the accessible primary path; the canvas is decorative, with an overlay that mirrors it |
 | Scope creep (OCR, Entra, multi-tenancy) | Non-goals list; v2 starts only after S13 |
@@ -373,7 +378,7 @@ Each milestone ends with a working demo and an update to [roadmap.md](roadmap.md
 - [ ] "Try to extract the redacted text" demo: before-and-after `pdftotext` output
 - [ ] Architecture diagram and ER diagram (Mermaid renders on GitHub)
 - [ ] Accessibility section: WCAG 2.1 AA target, axe-in-CI badge, manual NVDA results, keyboard shortcut table
-- [ ] Privacy and responsible-AI section: human in the loop, no legal advice, synthetic data, Azure retention notes, alignment with the City AI policy
+- [ ] Privacy and responsible-AI section: human in the loop, no legal advice, synthetic data, a local model (no prompts leave the machine), alignment with the City AI policy
 - [ ] Evaluation-log excerpt in the form "missed X → changed Y → recall +Z points"
 - [ ] CI badges (build, tests, evaluation regression) and a live demo link with demo credentials
 - [ ] ADR index

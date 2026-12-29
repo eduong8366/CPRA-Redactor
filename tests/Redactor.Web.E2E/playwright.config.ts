@@ -55,6 +55,9 @@ export default defineConfig({
           Auth__LoginAttemptsPerMinute: '1000',
           Storage__Root: '.storage/e2e-documents',
           Processing__PollInterval: '00:00:01',
+          // The Fake AI provider with a small fixture (Development uses it by default).
+          Llm__Provider: 'Fake',
+          Llm__Fake__FixturePath: 'tests/Redactor.Web.E2E/fixtures/fake-findings.json',
         },
       },
 });

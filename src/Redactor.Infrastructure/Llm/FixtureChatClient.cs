@@ -23,11 +23,17 @@ public sealed class FixtureChatClient : IChatClient
     };
 
     private readonly IReadOnlyList<Entry> entries;
+    private readonly IReadOnlyList<string> failMarkers;
     private readonly ChatClientMetadata metadata = new(ProviderName, null, ModelName);
 
-    public FixtureChatClient(IEnumerable<ContextualFinding> findings)
+    /// <param name="failWhenChunkContains">
+    /// Words that make a chunk fail as if the provider were down (503), so the AI-incomplete path can be shown
+    /// and tested without a real outage.
+    /// </param>
+    public FixtureChatClient(IEnumerable<ContextualFinding> findings, IEnumerable<string>? failWhenChunkContains = null)
     {
         ArgumentNullException.ThrowIfNull(findings);
+        failMarkers = (failWhenChunkContains ?? []).Where(m => !string.IsNullOrWhiteSpace(m)).ToList();
         entries = findings
             .Where(f => Categories.IsKnown(f.Category))
             .Select(f => new Entry(f, SpanLocator.Normalize(f.Text)))
@@ -35,12 +41,14 @@ public sealed class FixtureChatClient : IChatClient
             .ToList();
     }
 
-    /// <summary>Reads a fixture: <c>{"findings": [{"category", "text", "reason", "confidence"}]}</c>.</summary>
+    /// <summary>Reads a fixture: <c>{"findings": [{"category", "text", "reason", "confidence"}], "fail_when_chunk_contains": ["..."]}</c>.</summary>
     public static FixtureChatClient FromFile(string path)
     {
         using var stream = File.OpenRead(path);
-        var file = JsonSerializer.Deserialize<FixtureFile>(stream, Json) ?? new FixtureFile([]);
-        return new FixtureChatClient(file.Findings.Select(f => new ContextualFinding(f.Category, f.Text, null, f.Reason ?? string.Empty, f.Confidence ?? 0.85)));
+        var file = JsonSerializer.Deserialize<FixtureFile>(stream, Json) ?? new FixtureFile([], null);
+        return new FixtureChatClient(
+            file.Findings.Select(f => new ContextualFinding(f.Category, f.Text, null, f.Reason ?? string.Empty, f.Confidence ?? 0.85)),
+            file.FailWhenChunkContains);
     }
 
     public Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
@@ -49,6 +57,11 @@ public sealed class FixtureChatClient : IChatClient
         cancellationToken.ThrowIfCancellationRequested();
         var list = messages.ToList();
         var chunk = list.Where(m => m.Role == ChatRole.User).Select(m => ContextualPrompt.ChunkTextOf(m.Text)).FirstOrDefault(t => t is not null) ?? string.Empty;
+        if (failMarkers.Any(m => chunk.Contains(m, StringComparison.Ordinal)))
+        {
+            throw new HttpRequestException("The fixture simulates an unavailable provider.", null, System.Net.HttpStatusCode.ServiceUnavailable);
+        }
+
         var reply = JsonSerializer.Serialize(new { findings = Answer(SpanLocator.Normalize(chunk)) }, Json);
 
         var response = new ChatResponse(new ChatMessage(ChatRole.Assistant, reply))
@@ -109,7 +122,7 @@ public sealed class FixtureChatClient : IChatClient
 
     private sealed record Entry(ContextualFinding Finding, string Value);
 
-    private sealed record FixtureFile(IReadOnlyList<FixtureFinding> Findings);
+    private sealed record FixtureFile(IReadOnlyList<FixtureFinding> Findings, IReadOnlyList<string>? FailWhenChunkContains);
 
     private sealed record FixtureFinding(string Category, string Text, string? Reason, double? Confidence);
 

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { APIRequestContext, BrowserContext, expect, Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 export interface User {
   role: 'Staff' | 'Supervisor';
@@ -30,6 +30,9 @@ export const supervisor: User = {
 /** A synthetic document with a name the rules cannot find, twice: "Hana Kowalski-Nakamura". */
 export const samplePdf = join(__dirname, '../../../data/synthetic/dev/dev-010.pdf');
 export const sampleName = 'Hana Kowalski-Nakamura';
+
+/** A medical letter whose AI check fails in the e2e fixture, to show the AI-incomplete banner. */
+export const failingAiPdf = join(__dirname, '../../../data/synthetic/dev/dev-008.pdf');
 
 /** WCAG 2.0 and 2.1, levels A and AA: the project's target. */
 const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -72,11 +75,15 @@ export async function createRequest(page: Page): Promise<number> {
 }
 
 /** Uploads the sample PDF and waits until it is ready for review. Returns the document id. */
-export async function uploadSample(page: Page, requestId: number): Promise<number> {
+export async function uploadSample(
+  page: Page,
+  requestId: number,
+  pdf = samplePdf,
+): Promise<number> {
   const response = await page.request.post(`/api/v1/requests/${requestId}/documents`, {
     headers: await xsrf(page.context(), page.request),
     multipart: {
-      file: { name: 'dev-010.pdf', mimeType: 'application/pdf', buffer: readFileSync(samplePdf) },
+      file: { name: basename(pdf), mimeType: 'application/pdf', buffer: readFileSync(pdf) },
     },
   });
   expect(response.status()).toBe(201);

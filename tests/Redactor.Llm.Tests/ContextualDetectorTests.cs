@@ -297,3 +297,36 @@ public sealed class ContextualDetectorTests
         }
     }
 }
+
+public sealed class FixtureProviderTests
+{
+    [Fact]
+    public async Task A_chunk_holding_a_fail_marker_fails_as_if_the_provider_were_down()
+    {
+        var fixture = new FixtureChatClient([new ContextualFinding(Categories.PersonName, "Dana Whitfield", null, "A resident.", 0.8)], ["levetiracetam"]);
+
+        var failed = await Docs.Detector(fixture).DetectAsync(Docs.Request(Docs.Pages(["Dana Whitfield takes levetiracetam."])));
+        var fine = await Docs.Detector(fixture).DetectAsync(Docs.Request(Docs.Pages(["Dana Whitfield called."])));
+
+        failed.Chunks.Single().Status.ShouldBe(ChunkStatus.CallFailed);
+        failed.Chunks.Single().Error.ShouldBe(nameof(HttpRequestException));
+        fine.Spans.Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task The_committed_fixture_loads()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "Redactor.slnx")))
+        {
+            root = Path.GetDirectoryName(root)!;
+        }
+
+        foreach (var path in new[] { "data/llm/fake-findings.json", "tests/Redactor.Web.E2E/fixtures/fake-findings.json" })
+        {
+            var client = FixtureChatClient.FromFile(Path.Combine(root, path));
+            var result = await Docs.Detector(client).DetectAsync(Docs.Request(Docs.Pages(["Maria Adeyemi has type 2 diabetes."])));
+            result.Spans.Count.ShouldBeGreaterThan(0, path);
+        }
+    }
+}

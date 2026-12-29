@@ -1,5 +1,8 @@
 {
-  "_note": "Fixture for the Fake AI provider: the sensitive names, home addresses and medical details of the synthetic dev split. It finds exactly these values, so it measures nothing about a real model.",
+  "_note": "Fixture for the Fake AI provider: the sensitive names, home addresses and medical details of the synthetic dev split. It finds exactly these values, so it measures nothing about a real model. A chunk containing a word in fail_when_chunk_contains fails as if the provider were down, to show the AI-incomplete banner (dev-008).",
+  "fail_when_chunk_contains": [
+    "levetiracetam"
+  ],
   "findings": [
     {
       "category": "HOME_ADDRESS",

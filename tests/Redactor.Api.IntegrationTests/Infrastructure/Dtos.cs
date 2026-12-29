@@ -126,7 +126,30 @@ public sealed record SuggestionListResponse(
     bool CanReview,
     ReviewProgressResponse Progress,
     IReadOnlyList<DetectionRunResponse> Runs,
+    AiDetectionResponse? Ai,
     IReadOnlyList<SuggestionResponse> Suggestions);
+
+public sealed record AiDetectionResponse(
+    string Provider,
+    string Model,
+    string PromptVersion,
+    int SuggestionCount,
+    int ChunkCount,
+    int FailedChunks,
+    IReadOnlyList<int> FailedPages,
+    int UnlocatableCount,
+    IReadOnlyList<int> UnlocatablePages,
+    int InputTokens,
+    int OutputTokens,
+    DateTime CompletedAtUtc,
+    bool Incomplete,
+    bool NeedsAcknowledgement,
+    string? AcknowledgedByUserName,
+    DateTime? AcknowledgedAtUtc);
+
+public sealed record LlmUsageDayResponse(DateOnly Day, long Tokens, int Calls);
+
+public sealed record LlmUsageResponse(string Provider, string? Model, long DailyTokenBudget, int MaxTokensPerDocument, IReadOnlyList<LlmUsageDayResponse> Recent);
 
 public sealed record SuggestionDecisionResponse(
     IReadOnlyList<SuggestionResponse> Updated,
@@ -144,6 +167,7 @@ public sealed record WorkflowResponse(
     string? SubmittedByUserName,
     DateTime? SubmittedAtUtc,
     int Pending,
+    bool NeedsAiAcknowledgement,
     bool CanSubmit,
     bool CanDecide,
     string? CannotApproveReason,

@@ -6,6 +6,7 @@ using Redactor.Api.Audit;
 using Redactor.Api.Auth;
 using Redactor.Api.Deadlines;
 using Redactor.Api.Documents;
+using Redactor.Api.Llm;
 using Redactor.Api.Requests;
 using Redactor.Api.Suggestions;
 using Redactor.Api.Workflow;
@@ -134,6 +135,7 @@ api.MapDocumentEndpoints();
 api.MapSuggestionEndpoints();
 api.MapWorkflowEndpoints();
 api.MapAuditEndpoints();
+api.MapLlmEndpoints();
 
 // Unknown /api routes must return 404, not the SPA shell.
 app.MapFallback("/api/{**rest}", () => TypedResults.NotFound());

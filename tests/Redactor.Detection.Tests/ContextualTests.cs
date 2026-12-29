@@ -298,3 +298,17 @@ public sealed class FindingLocatorTests
         FindingLocator.Locate(body, chunk, [Finding(Categories.PersonName, "Dana Whitfield", confidence: 3)]).Spans.Single().Confidence.ShouldBe(1);
     }
 }
+
+public sealed class SpanLocatorContextTests
+{
+    [Fact]
+    public void A_context_that_starts_at_the_beginning_of_the_text_picks_the_second_repeat()
+    {
+        var text = Lines("Dana Whitfield called.", "Later Dana Whitfield wrote.");
+
+        var location = SpanLocator.Locate(new TextLayout(text), "Dana Whitfield", "Dana Whitfield called. Later");
+
+        location.Segments.Single().Start.ShouldBe(text.Text.LastIndexOf("Dana Whitfield", StringComparison.Ordinal));
+        location.Candidates.ShouldBe(2);
+    }
+}

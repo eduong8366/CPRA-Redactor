@@ -6,6 +6,7 @@ using Redactor.Domain.Deadlines;
 using Redactor.Domain.Documents;
 using Redactor.Domain.Requests;
 using Redactor.Domain.Suggestions;
+using Redactor.Infrastructure.Llm;
 
 namespace Redactor.Infrastructure.Persistence;
 
@@ -43,6 +44,10 @@ public sealed class RedactorDbContext(DbContextOptions<RedactorDbContext> option
     public DbSet<Approval> Approvals => Set<Approval>();
 
     public DbSet<DocumentExport> DocumentExports => Set<DocumentExport>();
+
+    public DbSet<LlmCacheEntry> LlmCacheEntries => Set<LlmCacheEntry>();
+
+    public DbSet<LlmUsageDay> LlmUsage => Set<LlmUsageDay>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

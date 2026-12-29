@@ -271,6 +271,10 @@ public sealed partial class DocumentService(
             }
         }
 
+        // Cached model replies quote document text: they last no longer than a document would.
+        var cacheCutoff = now - TimeSpan.FromDays(options.Value.RetentionDays);
+        await db.LlmCacheEntries.Where(e => e.CreatedAtUtc <= cacheCutoff).ExecuteDeleteAsync(cancellationToken);
+
         return count;
     }
 

@@ -435,6 +435,12 @@ namespace Redactor.Infrastructure.Persistence.Migrations
                     b.Property<bool>("AiIncomplete")
                         .HasColumnType("bit");
 
+                    b.Property<DateTime?>("AiIncompleteAcknowledgedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("AiIncompleteAcknowledgedByUserId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<string>("FailureReason")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -498,6 +504,8 @@ namespace Redactor.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AiIncompleteAcknowledgedByUserId");
 
                     b.HasIndex("PurgeAfterUtc");
 
@@ -805,10 +813,32 @@ namespace Redactor.Infrastructure.Persistence.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<int>("CachedChunks")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ChunkCount")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CompletedAtUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("DocumentId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("EstimatedCostUsd")
+                        .HasPrecision(12, 6)
+                        .HasColumnType("decimal(12,6)");
+
+                    b.Property<int>("FailedChunks")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FailedPages")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(400)");
+
+                    b.Property<int>("InputTokens")
                         .HasColumnType("int");
 
                     b.Property<string>("Kind")
@@ -817,11 +847,33 @@ namespace Redactor.Infrastructure.Persistence.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(10)");
 
+                    b.Property<string>("Model")
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int>("OutputTokens")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Provider")
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)");
+
                     b.Property<DateTime>("StartedAtUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("SuggestionCount")
                         .HasColumnType("int");
+
+                    b.Property<int>("UnlocatableCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UnlocatablePages")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(400)");
 
                     b.Property<string>("Version")
                         .IsRequired()
@@ -1030,6 +1082,50 @@ namespace Redactor.Infrastructure.Persistence.Migrations
                     b.ToTable("SuggestionRegions", (string)null);
                 });
 
+            modelBuilder.Entity("Redactor.Infrastructure.Llm.LlmCacheEntry", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("InputTokens")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OutputTokens")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reply")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Key");
+
+                    b.HasIndex("CreatedAtUtc");
+
+                    b.ToTable("LlmCacheEntries", (string)null);
+                });
+
+            modelBuilder.Entity("Redactor.Infrastructure.Llm.LlmUsageDay", b =>
+                {
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Calls")
+                        .HasColumnType("int");
+
+                    b.Property<long>("Tokens")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Day");
+
+                    b.ToTable("LlmUsage", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -1098,6 +1194,11 @@ namespace Redactor.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Redactor.Domain.Documents.Document", b =>
                 {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithMany()
+                        .HasForeignKey("AiIncompleteAcknowledgedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Redactor.Domain.Requests.RecordsRequest", null)
                         .WithMany()
                         .HasForeignKey("RequestId")

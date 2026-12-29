@@ -37,6 +37,12 @@ public interface ISuggestionService
     /// stale, the suggestion is not manual or the document is not open for review. Audited.
     /// </summary>
     Task<Result<SuggestionDecisionDto>> RemoveManualAsync(long id, string? rowVersion, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Records that the reviewer read the pages AI detection did not cover, so the document can be submitted.
+    /// Conflict when AI detection covered every page or the document is not open for review. Audited.
+    /// </summary>
+    Task<Result<AiDetectionDto>> AcknowledgeAiIncompleteAsync(int documentId, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Either <paramref name="Ranges"/> (text selections) or <paramref name="Area"/> (a box on a page), not both.</summary>
@@ -64,6 +70,7 @@ public sealed record SuggestionListDto(
     bool CanReview,
     ReviewProgressDto Progress,
     IReadOnlyList<DetectionRunDto> Runs,
+    AiDetectionDto? Ai,
     IReadOnlyList<SuggestionDto> Suggestions);
 
 public sealed record ReviewProgressDto(int Total, int Pending, int Accepted, int Rejected);
@@ -109,3 +116,28 @@ public sealed record SuggestionDto(
 public sealed record SuggestionRegionDto(int PageNumber, double X0, double Y0, double X1, double Y1);
 
 public sealed record CategoryDto(string Code, string DisplayName);
+
+/// <summary>
+/// How AI detection went on a document; null in the list when it did not run (no provider configured, or the
+/// document was processed before S10).
+/// </summary>
+/// <param name="FailedPages">Pages the AI detector did not check: a reviewer must read them and confirm.</param>
+/// <param name="UnlocatableCount">Values the model named that are not in the text; they are not suggestions.</param>
+/// <param name="NeedsAcknowledgement">Pages were missed and nobody has confirmed reading them yet.</param>
+public sealed record AiDetectionDto(
+    string Provider,
+    string Model,
+    string PromptVersion,
+    int SuggestionCount,
+    int ChunkCount,
+    int FailedChunks,
+    IReadOnlyList<int> FailedPages,
+    int UnlocatableCount,
+    IReadOnlyList<int> UnlocatablePages,
+    int InputTokens,
+    int OutputTokens,
+    DateTime CompletedAtUtc,
+    bool Incomplete,
+    bool NeedsAcknowledgement,
+    string? AcknowledgedByUserName,
+    DateTime? AcknowledgedAtUtc);

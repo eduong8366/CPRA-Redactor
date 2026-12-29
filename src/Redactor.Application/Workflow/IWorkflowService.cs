@@ -40,17 +40,19 @@ public sealed class WorkflowOptions
 
 /// <param name="Status">The document's status.</param>
 /// <param name="SubmittedByUserName">Who last submitted the review.</param>
-/// <param name="CanSubmit">The current user may submit now (review open, nothing pending).</param>
+/// <param name="CanSubmit">The current user may submit now (review open, nothing pending, missed pages confirmed).</param>
 /// <param name="CanDecide">The current user may approve or return now.</param>
 /// <param name="CannotApproveReason">Why the current user may return but not approve (separation of duties).</param>
 /// <param name="CanExport">The current user may create an export now.</param>
 /// <param name="Pending">Suggestions still pending.</param>
+/// <param name="NeedsAiAcknowledgement">AI detection missed pages and nobody has confirmed reading them; submitting waits for it.</param>
 public sealed record WorkflowDto(
     int DocumentId,
     DocumentStatus Status,
     string? SubmittedByUserName,
     DateTime? SubmittedAtUtc,
     int Pending,
+    bool NeedsAiAcknowledgement,
     bool CanSubmit,
     bool CanDecide,
     string? CannotApproveReason,

@@ -38,6 +38,11 @@ internal sealed class DocumentConfiguration : IEntityTypeConfiguration<Document>
             .WithMany()
             .HasForeignKey(d => d.SubmittedByUserId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<IdentityUser>()
+            .WithMany()
+            .HasForeignKey(d => d.AiIncompleteAcknowledgedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
 

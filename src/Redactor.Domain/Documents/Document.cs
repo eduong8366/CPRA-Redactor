@@ -53,8 +53,16 @@ public sealed class Document
     /// <summary>Why processing failed, in words a user can act on. Never contains document text.</summary>
     public string? FailureReason { get; private set; }
 
-    /// <summary>Set when AI detection did not cover every page (from S10).</summary>
+    /// <summary>Set when AI detection did not cover every page: some chunks failed or were over budget.</summary>
     public bool AiIncomplete { get; private set; }
+
+    /// <summary>Who confirmed they read the pages AI detection did not cover. Required before submitting.</summary>
+    public string? AiIncompleteAcknowledgedByUserId { get; private set; }
+
+    public DateTime? AiIncompleteAcknowledgedAtUtc { get; private set; }
+
+    /// <summary>AI detection missed pages and nobody has confirmed reading them yet.</summary>
+    public bool NeedsAiAcknowledgement => AiIncomplete && AiIncompleteAcknowledgedAtUtc is null;
 
     public string UploadedByUserId { get; private set; } = string.Empty;
 
@@ -159,8 +167,36 @@ public sealed class Document
     public static bool CanExport(DocumentStatus status) => status is DocumentStatus.Approved or DocumentStatus.Exported;
 
     /// <summary>
-    /// Hands the review to a supervisor. Refused while any suggestion is pending: the supervisor approves a
-    /// finished review, never a partial one.
+    /// A reviewer confirms they read the pages AI detection did not cover. Allowed while review is open; the
+    /// confirmation holds until the document is processed again. Returns false when it was already confirmed.
+    /// </summary>
+    public bool AcknowledgeAiIncomplete(string userId, DateTime nowUtc)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        if (!AiIncomplete)
+        {
+            throw new WorkflowException("AI detection checked every page of this document, so there is nothing to confirm.");
+        }
+
+        if (!CanReview)
+        {
+            throw new WorkflowException($"Only a document in review can be confirmed; this one is {Describe(Status)}.");
+        }
+
+        if (AiIncompleteAcknowledgedAtUtc is not null)
+        {
+            return false;
+        }
+
+        AiIncompleteAcknowledgedByUserId = userId;
+        AiIncompleteAcknowledgedAtUtc = nowUtc;
+        return true;
+    }
+
+    /// <summary>
+    /// Hands the review to a supervisor. Refused while any suggestion is pending, or while pages that AI
+    /// detection missed have not been confirmed as read: the supervisor approves a finished review, never a
+    /// partial one.
     /// </summary>
     public void Submit(int pendingSuggestions, string userId, DateTime nowUtc)
     {
@@ -169,6 +205,11 @@ public sealed class Document
         if (!CanSubmit(Status))
         {
             throw new WorkflowException($"Only a document in review can be submitted; this one is {Describe(Status)}.");
+        }
+
+        if (NeedsAiAcknowledgement)
+        {
+            throw new WorkflowException("AI detection did not check every page. Read the pages it missed, then confirm that on the review screen before submitting.");
         }
 
         if (pendingSuggestions > 0)
@@ -248,7 +289,8 @@ public sealed class Document
         Status = DocumentStatus.Processing;
     }
 
-    public void CompleteExtraction(int pageCount, DateTime nowUtc)
+    /// <param name="aiIncomplete">AI detection ran and did not cover every page.</param>
+    public void CompleteExtraction(int pageCount, DateTime nowUtc, bool aiIncomplete = false)
     {
         if (Status != DocumentStatus.Processing)
         {
@@ -258,6 +300,9 @@ public sealed class Document
         PageCount = pageCount;
         Status = DocumentStatus.ReadyForReview;
         FailureReason = null;
+        AiIncomplete = aiIncomplete;
+        AiIncompleteAcknowledgedByUserId = null;
+        AiIncompleteAcknowledgedAtUtc = null;
         ProcessedAtUtc = nowUtc;
     }
 
@@ -283,5 +328,8 @@ public sealed class Document
         Status = DocumentStatus.Uploaded;
         FailureReason = null;
         ProcessedAtUtc = null;
+        AiIncomplete = false;
+        AiIncompleteAcknowledgedByUserId = null;
+        AiIncompleteAcknowledgedAtUtc = null;
     }
 }

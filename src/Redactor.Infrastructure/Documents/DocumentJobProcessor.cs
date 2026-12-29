@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Redactor.Application.Audit;
 using Redactor.Application.Common;
+using Redactor.Application.Detection;
 using Redactor.Application.Documents;
 using Redactor.Detection.Regions;
 using Redactor.Detection.Rules;
@@ -22,9 +23,11 @@ public sealed partial class DocumentJobProcessor(
     RedactorDbContext db,
     IDocumentStore store,
     IPdfExtractor extractor,
+    IContextualDetector contextualDetector,
     IAuditLog auditLog,
     IAgencyClock clock,
     IOptions<ProcessingOptions> options,
+    IOptions<LlmOptions> llmOptions,
     ILogger<DocumentJobProcessor> logger)
 {
     public const string UnreadableReason =
@@ -66,10 +69,17 @@ public sealed partial class DocumentJobProcessor(
         {
             var bytes = await ReadAsync(document.StorageKey, cancellationToken);
             var text = extractor.Extract(bytes);
-            var rules = RunRules(text);
-            await SaveExtractionAsync(job.Id, document.Id, text, rules, cancellationToken);
+            var input = new RuleInput(text);
+            var rules = RunRules(input);
+            var ai = await RunAiAsync(job.Id, document.Id, input, cancellationToken);
+            var detection = Combine(input, rules, ai);
+            await SaveExtractionAsync(job.Id, document.Id, text, detection, cancellationToken);
             LogExtracted(logger, document.Id, text.Pages.Count, text.Words.Count);
             LogDetected(logger, document.Id, rules.Detections.Count, RuleEngine.Version);
+            if (ai is not null)
+            {
+                LogAiDetected(logger, document.Id, ai.Spans.Count, ai.Chunks.Count, ai.FailedChunks, ai.Unlocatable, ai.InputTokens, ai.OutputTokens);
+            }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -129,16 +139,52 @@ public sealed partial class DocumentJobProcessor(
     }
 
     /// <summary>Runs the rule detectors. Pure computation, done before the transaction opens.</summary>
-    private RulesOutcome RunRules(CanonicalText text)
+    private RulesOutcome RunRules(RuleInput input)
     {
         var started = clock.UtcNow;
-        var input = new RuleInput(text);
         var detections = RuleEngine.Detect(input);
-        var regions = detections.Select(d => RegionBuilder.Build(input.Layout, d.Segments)).ToList();
-        return new RulesOutcome(detections, regions, started, clock.UtcNow);
+        return new RulesOutcome(detections, started, clock.UtcNow);
     }
 
-    private async Task SaveExtractionAsync(long jobId, int documentId, CanonicalText text, RulesOutcome rules, CancellationToken cancellationToken)
+    /// <summary>
+    /// Runs the AI detector when one is configured, renewing the job's lease before each model call so a slow
+    /// local model does not let another worker claim the job. Also done before the transaction opens.
+    /// </summary>
+    private async Task<ContextualDetectionResult?> RunAiAsync(long jobId, int documentId, RuleInput input, CancellationToken cancellationToken)
+    {
+        if (!contextualDetector.Enabled)
+        {
+            return null;
+        }
+
+        return await contextualDetector.DetectAsync(
+            new ContextualDetectionRequest(documentId, input.Layout.Text, input.View, ct => RenewLeaseAsync(jobId, ct)),
+            cancellationToken);
+    }
+
+    private async Task RenewLeaseAsync(long jobId, CancellationToken cancellationToken)
+    {
+        var until = clock.UtcNow + options.Value.Lease;
+        await db.ProcessingJobs.Where(j => j.Id == jobId).ExecuteUpdateAsync(s => s.SetProperty(j => j.LockedUntilUtc, until), cancellationToken);
+    }
+
+    /// <summary>
+    /// Merges rule and AI detections so a reviewer sees each value once: a value both found keeps both detector
+    /// ids and counts as a rule suggestion (the rules' run), the rest as AI suggestions.
+    /// </summary>
+    private static DetectionOutcome Combine(RuleInput input, RulesOutcome rules, ContextualDetectionResult? ai)
+    {
+        var merged = ai is null ? rules.Detections : SpanMerger.Merge(rules.Detections.Concat(ai.Spans));
+        var items = merged
+            .Select(d => new DetectedItem(
+                d,
+                d.DetectorId.Split('+').Any(id => id.StartsWith("rule:", StringComparison.Ordinal)) ? SuggestionSource.Rule : SuggestionSource.Llm,
+                RegionBuilder.Build(input.Layout, d.Segments)))
+            .ToList();
+        return new DetectionOutcome(rules, ai, items);
+    }
+
+    private async Task SaveExtractionAsync(long jobId, int documentId, CanonicalText text, DetectionOutcome detection, CancellationToken cancellationToken)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
@@ -177,20 +223,48 @@ public sealed partial class DocumentJobProcessor(
             Y1 = w.Box.Y1,
         }));
 
-        var run = DetectionRun.CompletedRules(documentId, RuleEngine.Version, rules.Detections.Count, rules.StartedAtUtc, rules.CompletedAtUtc);
-        db.DetectionRuns.Add(run);
+        var rules = detection.Rules;
+        var ai = detection.Ai;
+        var ruleItems = detection.Items.Where(i => i.Source == SuggestionSource.Rule).ToList();
+        var aiItems = detection.Items.Where(i => i.Source == SuggestionSource.Llm).ToList();
+
+        var rulesRun = DetectionRun.CompletedRules(documentId, RuleEngine.Version, ruleItems.Count, rules.StartedAtUtc, rules.CompletedAtUtc);
+        db.DetectionRuns.Add(rulesRun);
+        var aiRun = ai is null ? null : DetectionRun.CompletedLlm(
+            documentId,
+            ai.PromptVersion,
+            ai.Provider,
+            ai.Model,
+            new LlmRunStatistics(
+                aiItems.Count,
+                ai.Chunks.Count,
+                ai.FailedChunks,
+                ai.CachedChunks,
+                ai.InputTokens,
+                ai.OutputTokens,
+                EstimateCost(ai),
+                ai.Unlocatable,
+                ai.FailedPages,
+                ai.UnlocatablePages),
+            ai.StartedAtUtc,
+            ai.CompletedAtUtc);
+        if (aiRun is not null)
+        {
+            db.DetectionRuns.Add(aiRun);
+        }
+
         await db.SaveChangesAsync(cancellationToken);
 
-        db.Suggestions.AddRange(rules.Detections.Select((d, i) => Suggestion.FromDetector(
+        db.Suggestions.AddRange(detection.Items.Select(item => Suggestion.FromDetector(
             documentId,
-            run.Id,
-            SuggestionSource.Rule,
-            d.Category,
-            d.Segments.Select(s => new TextSpan(s.Start, s.End)).ToList(),
-            d.DetectorId,
-            d.Reason,
-            d.Confidence,
-            rules.Regions[i].Select(r => new SuggestionRegion
+            item.Source == SuggestionSource.Rule ? rulesRun.Id : aiRun!.Id,
+            item.Source,
+            item.Span.Category,
+            item.Span.Segments.Select(s => new TextSpan(s.Start, s.End)).ToList(),
+            item.Span.DetectorId,
+            item.Span.Reason,
+            item.Span.Confidence,
+            item.Regions.Select(r => new SuggestionRegion
             {
                 PageNumber = r.PageNumber,
                 X0 = r.Box.X0,
@@ -201,7 +275,7 @@ public sealed partial class DocumentJobProcessor(
 
         var document = await db.Documents.FirstAsync(d => d.Id == documentId, cancellationToken);
         var job = await db.ProcessingJobs.FirstAsync(j => j.Id == jobId, cancellationToken);
-        document.CompleteExtraction(text.Pages.Count, clock.UtcNow);
+        document.CompleteExtraction(text.Pages.Count, clock.UtcNow, aiIncomplete: ai?.Incomplete ?? false);
         job.Succeed(clock.UtcNow);
         await db.SaveChangesAsync(cancellationToken);
 
@@ -230,22 +304,64 @@ public sealed partial class DocumentJobProcessor(
                 {
                     kind = nameof(DetectionRunKind.Rules),
                     version = RuleEngine.Version,
-                    suggestionCount = rules.Detections.Count,
-                    byCategory = rules.Detections.GroupBy(d => d.Category).OrderBy(g => g.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count()),
+                    suggestionCount = ruleItems.Count,
+                    byCategory = ByCategory(ruleItems),
                 })
             {
                 ActorRole = AuditActors.System,
             },
             cancellationToken);
 
+        if (ai is not null)
+        {
+            // Counts, tokens and page numbers only: never a prompt, a reply or a value.
+            await auditLog.AppendAsync(
+                new AuditRecord(
+                    AuditActions.DocumentDetected,
+                    AuditEntityTypes.Document,
+                    ToId(documentId),
+                    document.RequestId,
+                    documentId,
+                    new
+                    {
+                        kind = nameof(DetectionRunKind.Llm),
+                        version = ai.PromptVersion,
+                        provider = ai.Provider,
+                        model = ai.Model,
+                        suggestionCount = aiItems.Count,
+                        alsoFoundByRules = ruleItems.Count(i => i.Span.DetectorId.Contains(ai.PromptVersion, StringComparison.Ordinal)),
+                        byCategory = ByCategory(aiItems),
+                        chunks = ai.Chunks.Count,
+                        failedChunks = ai.FailedChunks,
+                        cachedChunks = ai.CachedChunks,
+                        unlocatable = ai.Unlocatable,
+                        inputTokens = ai.InputTokens,
+                        outputTokens = ai.OutputTokens,
+                        failedPages = ai.FailedPages,
+                    })
+                {
+                    ActorRole = AuditActors.System,
+                },
+                cancellationToken);
+        }
+
         await transaction.CommitAsync(cancellationToken);
     }
 
-    private sealed record RulesOutcome(
-        IReadOnlyList<DetectedSpan> Detections,
-        IReadOnlyList<IReadOnlyList<PageRegion>> Regions,
-        DateTime StartedAtUtc,
-        DateTime CompletedAtUtc);
+    private decimal? EstimateCost(ContextualDetectionResult ai)
+    {
+        var settings = llmOptions.Value;
+        return ((ai.InputTokens * settings.InputCostPerMillionTokens) + (ai.OutputTokens * settings.OutputCostPerMillionTokens)) / 1_000_000m;
+    }
+
+    private static Dictionary<string, int> ByCategory(IEnumerable<DetectedItem> items) =>
+        items.GroupBy(i => i.Span.Category).OrderBy(g => g.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count());
+
+    private sealed record RulesOutcome(IReadOnlyList<DetectedSpan> Detections, DateTime StartedAtUtc, DateTime CompletedAtUtc);
+
+    private sealed record DetectedItem(DetectedSpan Span, SuggestionSource Source, IReadOnlyList<PageRegion> Regions);
+
+    private sealed record DetectionOutcome(RulesOutcome Rules, ContextualDetectionResult? Ai, IReadOnlyList<DetectedItem> Items);
 
     private async Task RecordFailureAsync(long jobId, int documentId, Exception ex, bool permanent, string reason, CancellationToken cancellationToken)
     {
@@ -307,6 +423,9 @@ public sealed partial class DocumentJobProcessor(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Rules {RulesVersion} suggested {SuggestionCount} redactions in document {DocumentId}.")]
     private static partial void LogDetected(ILogger logger, int documentId, int suggestionCount, string rulesVersion);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "AI detection suggested {SuggestionCount} redactions in document {DocumentId}: {ChunkCount} chunks, {FailedChunks} failed, {Unlocatable} unlocatable, {InputTokens}+{OutputTokens} tokens.")]
+    private static partial void LogAiDetected(ILogger logger, int documentId, int suggestionCount, int chunkCount, int failedChunks, int unlocatable, int inputTokens, int outputTokens);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Processing document {DocumentId} failed on attempt {Attempt} ({ExceptionType}); it will be retried.")]
     private static partial void LogRetrying(ILogger logger, int documentId, int attempt, string exceptionType);

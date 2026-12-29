@@ -27,6 +27,11 @@ internal static class SuggestionEndpoints
             (await service.AddManualAsync(id, body, ct)).ToHttpResult(TypedResults.Ok))
             .Audited(AuditActions.SuggestionAddedManually);
 
+        // The reviewer read the pages AI detection did not cover; submitting waits for this.
+        documents.MapPost("/{id:int}/ai-incomplete/acknowledge", async (int id, ISuggestionService service, CancellationToken ct) =>
+            (await service.AcknowledgeAiIncompleteAsync(id, ct)).ToHttpResult(TypedResults.Ok))
+            .Audited(AuditActions.AiIncompleteAcknowledged);
+
         var suggestions = api.MapGroup("/suggestions")
             .WithTags("Suggestions")
             .RequireAuthorization(Policies.Staff);

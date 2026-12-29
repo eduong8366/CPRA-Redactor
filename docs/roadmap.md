@@ -15,7 +15,7 @@ Each milestone ends with a working demo.
 | S8 | Manual redactions and accessibility hardening | ✅ Done |
 | S9 | Approval workflow and true-redaction export with verification | ✅ Done |
 | S10 | LLM detector (local and fake providers) | ✅ Done |
-| S11 | Azure setup and AI evaluation | ⏭ Next |
+| S11 | AI evaluation (local model, no spending) | ⏭ Next |
 | S12 | Deploy to Azure | |
 | S13 | Documentation and polish (**v1 complete**) | |
 | S14 | v2: CPRA corpus and retrieval evaluation | |
@@ -123,11 +123,13 @@ Each milestone ends with a working demo.
 - Tests: 134 domain (6 new: the acknowledgement rules, the AI run), 129 detection (30 new: chunker, prompt, schema, parsing, locating, reasons, the context fix), 26 LLM (new project `Redactor.Llm.Tests`: repair, malformed and failed chunks, timeouts, 429, cancellation, cache, budget and cap, lease callback, overlap merge, the fixture provider, the Ollama client through the real resilience pipeline with a fake server), 6 eval (3 new: every dev label inside a chunk at two sizes, the Fake provider locating every fixture value on its exact characters), 150 PDF plus 1 skipped (2 new: a timestamp holding a redacted number, a date entry that is not a date), 172 API integration (8 new), 29 synthetic data, 148 Vitest (8 new), 19 Playwright (2 new: AI suggestions and the banner confirmed with the keyboard, axe on both). All passing locally (Edge, LocalDB).
 
 ## S11 – next
-- Branch `s11-azure-eval`.
-- Azure subscription; Bicep for the resource group and Azure OpenAI with a mini-model deployment, Entra authentication, local keys disabled; an `AzureOpenAI` provider through `Microsoft.Extensions.AI.OpenAI` (check that strict structured output accepts `minimum`/`maximum` on `confidence`).
-- `tools/Redactor.Eval`: a `--mode rules+llm` with `--provider` and `--runs 3` (mean and range), reusing `ChatContextualDetector` with in-memory cache and budget; report tokens, cost, unlocatable and failed chunks. Never with the Fake provider.
-- Optionally try Ollama locally first (free) to tune `llm-1` on dev before spending on Azure; log each change in `docs/eval/eval-log.md` and bump the prompt version.
-- Run the held-out test split once, at the end; write `docs/eval/comparison.md`.
+- Branch `s11-local-eval`.
+- **No spending:** the user decided S11 costs nothing. The evaluation runs on a local model through the existing Ollama provider (RTX 4090). No Azure subscription, Azure OpenAI or paid API in this session.
+- Install Ollama and pull a local model (8B class, with structured JSON output); record the exact model and tag in the eval log.
+- `tools/Redactor.Eval`: a `--mode rules+llm` with `--provider` and `--runs 3` (mean and range), reusing `ChatContextualDetector` with in-memory cache and budget; report tokens, unlocatable and failed chunks (cost is $0 locally). Never with the Fake provider.
+- Tune `llm-1` on dev only; log each change and its effect in `docs/eval/eval-log.md` and bump the prompt version.
+- Run the held-out test split once, at the end; write `docs/eval/comparison.md`. State that the numbers are for a local open model, not a hosted one.
+- Deferred until the user approves spending: the Azure OpenAI provider and Bicep from the original S11 plan, and an optional hosted-model comparison run (for example Claude Haiku 5.5, roughly under $1 for the whole eval). Revisit before S12.
 - Run the NVDA script in `docs/accessibility.md` (steps 1–30) and record the results.
 
 ## Open issues
@@ -136,7 +138,7 @@ Each milestone ends with a working demo.
 - Cache entries are not linked to documents: deleting a document early leaves its chunks' cached replies until the retention purge (at most 7 days from creation). `Llm:CacheEnabled=false` turns the cache off.
 - The budget reservation covers the first call only; a repair call can take a day slightly past the budget (the next reservation sees it).
 - The AI runs inside the extraction job, so the document stays "Processing" until it finishes. With a slow model on a CPU and 30 pages that can be many minutes; the lease is renewed before each call. Move it to its own job if that becomes a problem.
-- Each LLM call sends the whole system prompt and schema (about 1,000 tokens) with every chunk. Provider-side prompt caching (Azure OpenAI caches repeated prefixes automatically above 1,024 tokens) would cut the cost; check in S11.
+- Each LLM call sends the whole system prompt and schema (about 1,000 tokens) with every chunk. Provider-side prompt caching (Azure OpenAI caches repeated prefixes automatically above 1,024 tokens) would cut the cost; check when a hosted provider is added (deferred from S11).
 - **Image redaction needs Windows.** pdfSweep for .NET is built for .NET Framework only (NU1701 suppressed) and clears image pixels with System.Drawing, which .NET supports on Windows only. On Linux a box over an image fails the export (safely, with a message). S12: host on Windows App Service, or accept the limit and say so in the UI. CI (Ubuntu) runs only the refusal test; the image test runs on Windows.
 - The PdfPig-made test fixtures use Helvetica with `/StandardEncoding`, which iText looks up as a .NET encoding name; a small provider maps it to Latin-1. Real PDFs with symbols in StandardEncoding (curly quotes, dashes) may get slightly wrong glyph widths in pdfSweep; the verifier's `text.kept` and `glyphs.under-boxes` checks would catch a visible effect.
 - `TextPositionNormalizer` reads iText's text-render events to pin positions before pdfSweep. If an iText upgrade changes pdfSweep's handling of removed `Tj` operations, the step may become unnecessary; the PdfPig-fixture tests show whether it is.

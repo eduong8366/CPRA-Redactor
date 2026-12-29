@@ -199,6 +199,45 @@ public sealed class ExportVerifierTests
         return [];
     }
 
+    [Fact]
+    public void A_timestamp_that_happens_to_contain_a_redacted_number_is_not_a_leak()
+    {
+        // An export written on 2026-12-29 after 20:00 stamps "D:2026122922…", which contains "2292".
+        var pdf = TestPdfs.OneLine("Mail to 2292 Arden Way today");
+        var (input, boxes) = RedactAll(pdf, "2292");
+        var redacted = WithCreationDate(_redactor.Redact(pdf, boxes), "D:20261229225312Z");
+
+        var report = _verifier.Verify(pdf, redacted, input);
+
+        report.Checks.Where(c => !c.Passed).Select(c => $"{c.Id}: {c.Detail}").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_date_entry_that_is_not_a_date_is_searched_and_refused()
+    {
+        var pdf = TestPdfs.OneLine("Mail to 2292 Arden Way today");
+        var (input, boxes) = RedactAll(pdf, "2292");
+        var redacted = WithCreationDate(_redactor.Redact(pdf, boxes), "2292 Arden Way");
+
+        var report = _verifier.Verify(pdf, redacted, input);
+
+        var failed = report.Checks.Where(c => !c.Passed).Select(c => c.Id).ToList();
+        failed.ShouldContain("raw.bytes");
+        failed.ShouldContain("structure.hidden");
+    }
+
+    /// <summary>Rewrites the file in full (one revision) with the given CreationDate in its Info dictionary.</summary>
+    private static byte[] WithCreationDate(byte[] pdf, string value)
+    {
+        using var output = new MemoryStream();
+        using (var document = new PdfDocument(new PdfReader(new MemoryStream(pdf)), new PdfWriter(output)))
+        {
+            document.GetDocumentInfo().SetMoreInfo("CreationDate", value);
+        }
+
+        return output.ToArray();
+    }
+
     private (VerificationInput Input, IReadOnlyList<RedactionBox> Boxes) RedactAll(byte[] pdf, string value)
     {
         var text = _extractor.Extract(pdf);

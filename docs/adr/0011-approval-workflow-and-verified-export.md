@@ -29,7 +29,7 @@ S9 finishes the rules-only product. A reviewer hands a finished review to a supe
 | `pages.count` | Every page is in the export |
 | `text.pdfpig`, `text.itext` | No redacted value in the text either extractor gets (whitespace removed, case ignored) |
 | `glyphs.under-boxes` | No character's centre lies inside a box |
-| `raw.bytes` | No redacted value or word (4+ characters) in the decoded streams, strings and names: as Latin-1, UTF-16BE, PDF hex and each font's own codes. Content streams contribute their string operands, with each TJ array's pieces joined, so kerned words are found and drawing coordinates are not |
+| `raw.bytes` | No redacted value or word (4+ characters) in the decoded streams, strings and names: as Latin-1, UTF-16BE, PDF hex and each font's own codes. Content streams contribute their string operands, with each TJ array's pieces joined, so kerned words are found and drawing coordinates are not. The Info dictionary's CreationDate and ModDate are skipped when they are well-formed PDF dates (`structure.hidden` refuses any other value there): iText stamps the export time, and "D:2026122922…" contains "2292" (amended in S10, after an address number made CI fail every evening of 2026-12-29) |
 | `structure.hidden` | Only allowed keys in the Info dictionary, catalog and pages; no ActualText, Alt, scripts, annotations, forms, attachments or metadata anywhere |
 | `file.single-revision` | One `%%EOF`, no previous cross-reference section |
 | `boxes.drawn` | A dark filled rectangle covers each box |

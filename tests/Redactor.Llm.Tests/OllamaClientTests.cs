@@ -47,7 +47,7 @@ public sealed class OllamaClientTests
     {
         Temperature = 0,
         MaxOutputTokens = 2000,
-        ResponseFormat = ChatResponseFormat.ForJsonSchema(System.Text.Json.JsonDocument.Parse(ContextualPrompt.JsonSchema).RootElement, ContextualPrompt.SchemaName),
+        ResponseFormat = ChatResponseFormat.ForJsonSchema(System.Text.Json.JsonElement.Parse(ContextualPrompt.JsonSchema), ContextualPrompt.SchemaName),
     };
 
     private static ChatMessage[] Messages() => [new(ChatRole.System, "system"), new(ChatRole.User, "user")];

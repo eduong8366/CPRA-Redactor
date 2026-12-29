@@ -26,7 +26,7 @@ public sealed partial class ChatContextualDetector(
     IOptions<LlmOptions> options,
     ILogger<ChatContextualDetector> logger) : IContextualDetector
 {
-    private static readonly JsonElement Schema = JsonDocument.Parse(ContextualPrompt.JsonSchema).RootElement.Clone();
+    private static readonly JsonElement Schema = JsonElement.Parse(ContextualPrompt.JsonSchema);
 
     public bool Enabled => true;
 

@@ -12,6 +12,7 @@ function row(id: number, status: Suggestion['status'] = 'Pending'): ReviewRow {
     pages: [id],
     pageText: `${id}`,
     confidence: '90%',
+    source: 'Rules',
     style: categoryStyle('PHONE'),
     suggestion: {
       id,

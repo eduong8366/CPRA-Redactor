@@ -89,15 +89,97 @@
                 </button>
               }
             } @else {
-              <p class="hint">
-                Found by the pattern rules{{ rulesVersion() ? ' (' + rulesVersion() + ')' : '' }}.
-                They look for numbers and addresses with a fixed format: Social Security, phone,
-                card, bank, routing and driver's license numbers, email addresses and dates of
-                birth. They do not find names, home addresses or medical details, so read the whole
-                document.
-              </p>
+              @if (ai(); as a) {
+                <p class="hint">
+                  Found by the pattern rules{{
+                    rulesVersion() ? ' (' + rulesVersion() + ')' : ''
+                  }}
+                  and by AI detection ({{ a.provider }} provider, model {{ a.model }}, prompt
+                  {{ a.promptVersion }}). The rules look for numbers and addresses with a fixed
+                  format; the AI also suggests names of private people, home addresses and medical
+                  details. Both miss things and both flag things that should be released, so read
+                  the whole document. The AI only suggests: nothing is redacted unless you accept
+                  it.
+                </p>
+
+                @if (a.incomplete) {
+                  <section class="callout callout--warning" aria-labelledby="ai-incomplete-heading">
+                    <h3 id="ai-incomplete-heading" class="callout__title" tabindex="-1" #aiHeading>
+                      <span aria-hidden="true">⚠ </span>AI detection incomplete for
+                      {{ a.failedPages.length === 1 ? 'page' : 'pages' }}
+                      {{ pageList(a.failedPages) }}: review manually
+                    </h3>
+                    <p>
+                      The AI detector could not check
+                      {{ a.failedPages.length === 1 ? 'this page' : 'these pages' }} (the model did
+                      not answer, its answer could not be used, or the token budget ran out). The
+                      pattern rules did run on every page. Read
+                      {{ a.failedPages.length === 1 ? 'it' : 'them' }} yourself and add any
+                      redactions needed.
+                    </p>
+                    @if (a.needsAcknowledgement) {
+                      <p id="ai-confirm-note">
+                        The review cannot be submitted until a reviewer confirms reading
+                        {{ a.failedPages.length === 1 ? 'this page' : 'these pages' }}.
+                      </p>
+                      @if (canReview()) {
+                        <button
+                          type="button"
+                          class="button"
+                          aria-describedby="ai-confirm-note"
+                          [attr.aria-disabled]="acknowledging() ? 'true' : null"
+                          (click)="acknowledgeAi()"
+                        >
+                          {{
+                            acknowledging()
+                              ? 'Saving…'
+                              : 'I have read ' +
+                                (a.failedPages.length === 1 ? 'page ' : 'pages ') +
+                                pageList(a.failedPages)
+                          }}
+                        </button>
+                      }
+                    } @else {
+                      <p>
+                        Confirmed as read by {{ a.acknowledgedByUserName ?? 'a reviewer' }}
+                        @if (a.acknowledgedAtUtc) {
+                          on {{ a.acknowledgedAtUtc | date: 'medium' }}
+                        }
+                        .
+                      </p>
+                    }
+                  </section>
+                }
+
+                @if (a.unlocatableCount > 0) {
+                  <section class="callout" aria-labelledby="ai-unlocatable-heading">
+                    <h3 id="ai-unlocatable-heading" class="callout__title">
+                      The AI named
+                      {{ a.unlocatableCount === 1 ? '1 item' : a.unlocatableCount + ' items' }}
+                      that could not be found in the text
+                    </h3>
+                    <p>
+                      {{ a.unlocatableCount === 1 ? 'It is' : 'They are' }} left out of the list,
+                      because a suggestion must point at text in the document. Check
+                      {{ a.unlocatablePages.length === 1 ? 'page' : 'pages' }}
+                      {{ pageList(a.unlocatablePages) }} by hand.
+                    </p>
+                  </section>
+                }
+              } @else {
+                <p class="hint">
+                  Found by the pattern rules{{ rulesVersion() ? ' (' + rulesVersion() + ')' : '' }}.
+                  They look for numbers and addresses with a fixed format: Social Security, phone,
+                  card, bank, routing and driver's license numbers, email addresses and dates of
+                  birth. They do not find names, home addresses or medical details, and AI detection
+                  did not run on this document, so read the whole document.
+                </p>
+              }
               @if (rows().length === 0) {
-                <p>The rules found nothing in this document.</p>
+                <p>
+                  {{ ai() ? 'Neither the rules nor the AI' : 'The rules' }} found nothing in this
+                  document.
+                </p>
               } @else {
                 @if (progress(); as p) {
                   <div class="review-progress">
@@ -155,6 +237,10 @@
                       <div>
                         <dt>Page</dt>
                         <dd>{{ row.pageText }}</dd>
+                      </div>
+                      <div>
+                        <dt>Found by</dt>
+                        <dd>{{ row.source }}</dd>
                       </div>
                       <div>
                         <dt>

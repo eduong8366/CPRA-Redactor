@@ -4,6 +4,7 @@ import { computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import {
+  AiDetection,
   DocumentSummary,
   DocumentText,
   ReviewProgress,
@@ -46,6 +47,7 @@ const workflowState: WorkflowState = {
   submittedByUserName: null,
   submittedAtUtc: null,
   pending: 1,
+  needsAiAcknowledgement: false,
   canSubmit: false,
   canDecide: false,
   cannotApproveReason: null,
@@ -147,6 +149,7 @@ function suggestionList(
     canReview: true,
     progress: progressOf(suggestions),
     runs: [run],
+    ai: null,
     suggestions,
     ...overrides,
   };
@@ -947,5 +950,138 @@ describe('Document view', () => {
     await settle();
     expect(el().querySelector('#draft-box')).toBeNull();
     expect(document.activeElement!.id).toBe('draw-toggle');
+  });
+
+  describe('with AI detection', () => {
+    function ai(overrides: Partial<AiDetection> = {}): AiDetection {
+      return {
+        provider: 'fake',
+        model: 'fixture',
+        promptVersion: 'llm-1',
+        suggestionCount: 1,
+        chunkCount: 2,
+        failedChunks: 0,
+        failedPages: [],
+        unlocatableCount: 0,
+        unlocatablePages: [],
+        inputTokens: 2400,
+        outputTokens: 90,
+        completedAtUtc: '2027-01-20T17:00:06Z',
+        incomplete: false,
+        needsAcknowledgement: false,
+        acknowledgedByUserName: null,
+        acknowledgedAtUtc: null,
+        ...overrides,
+      };
+    }
+
+    const aiName = suggestion({
+      id: 2,
+      category: 'PERSON_NAME',
+      categoryName: 'Name of a private person',
+      source: 'Llm',
+      detectorId: 'llm:llm-1',
+      charStart: 5,
+      charEnd: 13,
+      segments: [{ start: 5, end: 13 }],
+      reason: 'AI: A private resident.',
+      confidence: 0.9,
+    });
+
+    it('says when AI detection did not run', async () => {
+      await openReady(suggestionList([suggestion()]));
+
+      expect(el().textContent).toContain('AI detection did not run on this document');
+      expect(el().querySelector('#ai-incomplete-heading')).toBeNull();
+    });
+
+    it('names the provider and shows who found each suggestion, with the reason and confidence', async () => {
+      const both = suggestion({ detectorId: 'rule:phone+llm:llm-1' });
+      await openReady(suggestionList([aiName, both], { ai: ai() }));
+
+      expect(el().textContent).toContain(
+        'by AI detection (fake provider, model fixture, prompt llm-1)',
+      );
+      const facts = () => el().querySelector('.review-facts')!.textContent!;
+      el().querySelector<HTMLElement>('[role="option"]')!.click();
+      await fixture.whenStable();
+      expect(facts()).toContain('Found by');
+      expect(facts()).toContain('AI');
+      expect(facts()).toContain('AI: A private resident.');
+      expect(facts()).toContain('90%');
+
+      el().querySelectorAll<HTMLElement>('[role="option"]')[1].click();
+      await fixture.whenStable();
+      expect(facts()).toContain('Rules and AI');
+    });
+
+    it('shows the incomplete banner and confirms the missed pages, moving focus to the banner', async () => {
+      await openReady(
+        suggestionList([suggestion()], {
+          ai: ai({
+            incomplete: true,
+            needsAcknowledgement: true,
+            failedChunks: 1,
+            failedPages: [2, 3],
+          }),
+        }),
+      );
+
+      const heading = el().querySelector<HTMLElement>('#ai-incomplete-heading')!;
+      expect(heading.textContent).toContain(
+        'AI detection incomplete for pages 2–3: review manually',
+      );
+      expect(el().textContent).toContain(
+        'The review cannot be submitted until a reviewer confirms',
+      );
+
+      button('I have read pages 2–3').click();
+      await fixture.whenStable();
+      const req = http.expectOne('/api/v1/documents/11/ai-incomplete/acknowledge');
+      expect(req.request.method).toBe('POST');
+      req.flush(
+        ai({
+          incomplete: true,
+          failedChunks: 1,
+          failedPages: [2, 3],
+          acknowledgedByUserName: 'staff@demo.test',
+          acknowledgedAtUtc: '2027-01-20T18:00:00Z',
+        }),
+      );
+      await fixture.whenStable();
+      await fixture.whenStable();
+
+      expect(status()).toContain('Confirmed: you read pages 2–3.');
+      expect(button('I have read')).toBeUndefined();
+      expect(el().textContent).toContain('Confirmed as read by staff@demo.test');
+      expect(document.activeElement).toBe(el().querySelector('#ai-incomplete-heading'));
+    });
+
+    it('offers no confirmation once review is closed', async () => {
+      await openReady(
+        suggestionList([suggestion({ status: 'Accepted' })], {
+          canReview: false,
+          documentStatus: 'Submitted',
+          ai: ai({ incomplete: true, needsAcknowledgement: true, failedPages: [1] }),
+        }),
+      );
+
+      expect(el().querySelector('#ai-incomplete-heading')!.textContent).toContain('page 1:');
+      expect(button('I have read')).toBeUndefined();
+    });
+
+    it('warns about values the AI named that are not in the text', async () => {
+      await openReady(
+        suggestionList([suggestion()], {
+          ai: ai({ unlocatableCount: 2, unlocatablePages: [1, 3] }),
+        }),
+      );
+
+      const heading = el().querySelector('#ai-unlocatable-heading')!;
+      expect(heading.textContent).toContain(
+        'The AI named 2 items that could not be found in the text',
+      );
+      expect(el().textContent).toContain('Check pages 1, 3 by hand.');
+    });
   });
 });

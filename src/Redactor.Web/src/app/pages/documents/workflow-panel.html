@@ -30,6 +30,12 @@
         <p>Exported. The latest verified export can be downloaded below.</p>
       }
       @default {
+        @if (s.needsAiAcknowledgement) {
+          <p>
+            AI detection did not check every page. Read the pages it missed and confirm that in the
+            review section above before submitting.
+          </p>
+        }
         @if (s.pending > 0) {
           <p>
             {{ s.pending }} {{ s.pending === 1 ? 'suggestion is' : 'suggestions are' }} still
@@ -38,7 +44,7 @@
         } @else {
           <p>
             Every suggestion is decided. Submit the review when you have read the whole document and
-            added any redactions the rules missed.
+            added any redactions the rules and the AI missed.
           </p>
         }
         @if (s.status === 'Returned' && s.approvals[0]?.decision === 'Returned') {

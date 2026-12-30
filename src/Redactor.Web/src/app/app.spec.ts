@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { AuthService } from './core/auth.service';
 
@@ -79,5 +79,16 @@ describe('App shell', () => {
     const el = render();
     expect(el.querySelector('nav')?.textContent).toContain('Requests');
     expect(el.querySelector('nav')?.textContent).not.toContain('Audit log');
+  });
+
+  it('signs out and goes to the sign-in page', async () => {
+    await signIn(['Staff']);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const el = render();
+    (el.querySelector('.account button') as HTMLButtonElement).click();
+    TestBed.inject(HttpTestingController).expectOne('/api/v1/auth/logout').flush(null);
+
+    await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('/login'));
+    expect(TestBed.inject(AuthService).isAuthenticated()).toBe(false);
   });
 });

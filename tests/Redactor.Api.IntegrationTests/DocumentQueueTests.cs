@@ -1,7 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Redactor.Api.IntegrationTests.Infrastructure;
+using Redactor.Application.Documents;
+using Redactor.Detection.Text;
 using Redactor.Infrastructure.Documents;
 using Redactor.Tests.Shared;
 
@@ -13,6 +17,33 @@ public sealed class ManualQueueApiFactory : ApiFactory
     protected override bool WorkerEnabled => false;
 
     protected override string DatabasePrefix => "RedactorQueueTests";
+
+    /// <summary>How many of the next extractions fail with an unexpected error whose message quotes the document.</summary>
+    public int FailuresToCome { get; set; }
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        base.ConfigureWebHost(builder);
+        builder.ConfigureTestServices(services => services.AddSingleton<IPdfExtractor>(new FlakyExtractor(this)));
+    }
+
+    private sealed class FlakyExtractor(ManualQueueApiFactory factory) : IPdfExtractor
+    {
+        private readonly PdfPigExtractor inner = new();
+
+        public PdfInspection Inspect(ReadOnlyMemory<byte> pdf) => inner.Inspect(pdf);
+
+        public CanonicalText Extract(ReadOnlyMemory<byte> pdf)
+        {
+            if (factory.FailuresToCome > 0)
+            {
+                factory.FailuresToCome--;
+                throw new InvalidOperationException($"Unexpected token near '{inner.Extract(pdf).Text}'.");
+            }
+
+            return inner.Extract(pdf);
+        }
+    }
 
     /// <summary>Runs the next due job the way the worker would. Returns false when nothing was due.</summary>
     public async Task<bool> RunNextJobAsync()
@@ -172,6 +203,55 @@ public sealed class DocumentQueueTests(ManualQueueApiFactory factory)
 
         (await GetAsync(client, document.Id)).Status.ShouldBe("ReadyForReview");
     }
+
+    [Fact]
+    public async Task An_unexpected_failure_is_retried_later_and_then_succeeds()
+    {
+        await factory.DrainAsync();
+        var (client, document) = await UploadAsync(TestPdfs.OneLine("Second time lucky"));
+        using var _ = client;
+        factory.FailuresToCome = 1;
+
+        await factory.RunNextJobAsync();
+
+        (await GetAsync(client, document.Id)).Status.ShouldBe("Processing");
+        (await factory.RunNextJobAsync()).ShouldBeFalse("the retry waits before it is due");
+
+        await MakeRetryDueAsync(document.Id);
+        await factory.RunNextJobAsync();
+
+        (await GetAsync(client, document.Id)).Status.ShouldBe("ReadyForReview");
+    }
+
+    [Fact]
+    public async Task A_document_that_keeps_failing_is_given_up_without_recording_its_text()
+    {
+        await factory.DrainAsync();
+        var (client, document) = await UploadAsync(TestPdfs.OneLine("Confidential"));
+        using var _ = client;
+        factory.FailuresToCome = 3;
+
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            await MakeRetryDueAsync(document.Id);
+            (await factory.RunNextJobAsync()).ShouldBeTrue();
+        }
+
+        factory.FailuresToCome.ShouldBe(0);
+        var failed = await GetAsync(client, document.Id);
+        failed.Status.ShouldBe("Failed");
+        failed.FailureReason.ShouldBe(DocumentJobProcessor.FailedReason);
+
+        using var supervisor = await factory.CreateSupervisorClientAsync();
+        var failure = (await supervisor.GetJsonAsync<PagedResponse<AuditEventResponse>>($"/api/v1/audit?documentId={document.Id}"))
+            .Items.Single(e => e.Action == "document.process_failed");
+        failure.DetailsJson.ShouldContain("\"attempts\":3");
+        failure.DetailsJson.ShouldContain(nameof(InvalidOperationException));
+        failure.DetailsJson.ShouldNotContain("Confidential");
+    }
+
+    private Task<int> MakeRetryDueAsync(int documentId) => factory.ExecuteSqlAsync(
+        $"UPDATE dbo.ProcessingJobs SET NextAttemptAtUtc = DATEADD(minute, -1, SYSUTCDATETIME()) WHERE DocumentId = {documentId}");
 
     [Fact]
     public async Task Expired_documents_are_purged_with_their_file_and_audited()

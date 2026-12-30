@@ -222,7 +222,7 @@ public sealed class WorkflowTests(ApiFactory factory)
     }
 
     /// <summary>A processed document whose rule suggestions are all decided (the phone rejected, the rest accepted).</summary>
-    private static async Task<(int DocumentId, SuggestionListResponse List)> DecidedAsync(TestApiClient client, bool nameToRedact = false)
+    internal static async Task<(int DocumentId, SuggestionListResponse List)> DecidedAsync(TestApiClient client, bool nameToRedact = false)
     {
         var (documentId, text, list) = await ReadyAsync(client);
         foreach (var suggestion in list.Suggestions)
@@ -251,14 +251,14 @@ public sealed class WorkflowTests(ApiFactory factory)
         return (document.Id, text, await client.GetJsonAsync<SuggestionListResponse>($"/api/v1/documents/{document.Id}/suggestions"));
     }
 
-    private static async Task<T> PostOkAsync<T>(TestApiClient client, string path, object? body = null)
+    internal static async Task<T> PostOkAsync<T>(TestApiClient client, string path, object? body = null)
     {
         var response = await client.PostAsync(path, body);
         response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
         return (await response.Content.ReadFromJsonAsync<T>(TestApiClient.Json))!;
     }
 
-    private static async Task<T> PostCreatedAsync<T>(TestApiClient client, string path)
+    internal static async Task<T> PostCreatedAsync<T>(TestApiClient client, string path)
     {
         var response = await client.PostAsync(path);
         response.StatusCode.ShouldBe(HttpStatusCode.Created, await response.Content.ReadAsStringAsync());

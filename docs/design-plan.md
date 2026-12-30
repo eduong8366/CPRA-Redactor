@@ -68,7 +68,7 @@ The project's central measurement compares rules-only detection against rules pl
   docs/  design-plan.md  roadmap.md  design.md  db-diagram.md (Mermaid ER)  api.md
          user-guide.md  privacy.md  accessibility.md  labeling-guide.md  adr/  eval/
   scripts/  setup.ps1 (one-command local setup)
-  .github/workflows/  ci.yml  eval.yml (manual dispatch)
+  .github/workflows/  ci.yml
 ```
 
 **Processing pipeline:**
@@ -129,11 +129,13 @@ Identity tables (`AspNetUsers` and related) hold users and roles.
 | *(v2)* `CorpusChunk` | Id, SourceId FK, SectionNumber, Heading, Text, Embedding `VECTOR(1536)`, TokenCount | |
 | *(v2)* `Explanation` | Id, SuggestionId FK, ChunkIdsJson, Text, Abstained flag, Model, PromptVersion, CreatedAt | |
 
-`db-diagram.md` will hold a Mermaid `erDiagram` of this schema.
+This is the schema as planned. [db-diagram.md](db-diagram.md) shows it as built.
 
 ---
 
-## 4. API endpoints (`/api/v1`, ProblemDetails errors, OpenAPI with a Scalar UI in development)
+## 4. API endpoints (`/api/v1`, ProblemDetails errors, OpenAPI in development)
+
+This is the API as planned. [api.md](api.md) lists it as built.
 
 **Auth:** `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `GET /auth/antiforgery`
 
@@ -272,7 +274,7 @@ Each milestone ends with a working demo and an update to [roadmap.md](roadmap.md
 
 *Demo:* a fresh clone runs with one command by following the README; the demo accounts are listed there.
 
-**S13 – Documentation and polish.** `design.md` (with a pipeline diagram), `db-diagram.md`, `api.md` (a summary plus a link to OpenAPI), a one-page `user-guide.md`, `privacy.md`, and a README with screenshots, a GIF and the metrics table. Fill gaps in test coverage. **v1 complete.**
+**S13 – Documentation and polish.** *(Done, except the manual NVDA pass, which needs a person.)* `design.md` (with a pipeline diagram), `db-diagram.md`, `api.md` (a summary plus a link to OpenAPI), a one-page `user-guide.md`, `privacy.md`, and a README with screenshots, a GIF and the metrics table. Fill gaps in test coverage. **v1 complete.**
 
 ### Phase F: v2 retrieval-grounded explanations (optional)
 **S14 – Corpus and retrieval.**
@@ -327,7 +329,7 @@ Each milestone ends with a working demo and an update to [roadmap.md](roadmap.md
   - A gold item counts as detected if the suggestion regions cover at least 90% of its characters (the characters in its `segments`).
   - Reports: item recall (the primary metric), precision, F2, per-category tables, character-level leak rate, unlocatable count, tokens and cost, and lists of missed items.
   - Modes: `--rules-only`, `--rules+llm`, `--runs 3`, `--split dev|test`. Output goes to `docs/eval/` with run metadata.
-  - `eval.yml` runs rules-only on every pull request (cheap; it fails if recall regresses) and the LLM mode by manual dispatch.
+  - A test in CI runs the rules on `dev` and fails if the results differ from the committed report. The LLM mode is run by hand, because CI has no model.
 
 ---
 
@@ -373,16 +375,17 @@ Each milestone ends with a working demo and an update to [roadmap.md](roadmap.md
 ---
 
 ## 9. Release checklist (README and presentation)
-- [ ] Headline metric from the **held-out test set**: recall for rules plus AI against rules alone across N synthetic documents, with precision and a per-category table
-- [ ] Screenshots: request list with deadlines, review screen, visible keyboard focus, verification report, audit log; a 30-second GIF of a keyboard-only review
-- [ ] "Try to extract the redacted text" demo: before-and-after `pdftotext` output
-- [ ] Architecture diagram and ER diagram (Mermaid renders on GitHub)
-- [ ] Accessibility section: WCAG 2.1 AA target, axe-in-CI badge, manual NVDA results, keyboard shortcut table
-- [ ] Privacy and responsible-AI section: human in the loop, no legal advice, synthetic data, a local model (no prompts leave the machine), alignment with the City AI policy
-- [ ] Evaluation-log excerpt in the form "missed X → changed Y → recall +Z points"
-- [ ] CI badges (build, tests, evaluation regression) and a one-command local setup (S12)
-- [ ] ADR index
-- [ ] License note (AGPL and why) and a "Not legal advice" disclaimer
+- [x] Headline metric from the **held-out test set**: recall for rules plus AI against rules alone across N synthetic documents, with precision and a per-category table
+- [x] Screenshots: request list with deadlines, review screen, visible keyboard focus, verification report, audit log; a 30-second GIF of a keyboard-only review
+- [x] "Try to extract the redacted text" demo: before-and-after `pdftotext` output
+- [x] Architecture diagram and ER diagram (Mermaid renders on GitHub)
+- [x] Accessibility section: WCAG 2.1 AA target, axe in CI, keyboard shortcut table
+- [ ] Manual NVDA results
+- [x] Privacy and responsible-AI section: human in the loop, no legal advice, synthetic data, a local model (no prompts leave the machine), alignment with the City AI policy
+- [x] Evaluation-log excerpt in the form "missed X → changed Y → recall +Z points"
+- [x] CI badge (build, tests, evaluation regression) and a one-command local setup (S12)
+- [x] ADR index
+- [x] License note (AGPL and why) and a "Not legal advice" disclaimer
 
 ---
 

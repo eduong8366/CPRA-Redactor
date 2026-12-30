@@ -17,7 +17,7 @@ Each milestone ends with a working demo.
 | S10 | LLM detector (local and fake providers) | ✅ Done |
 | S11 | AI evaluation (local model, no spending) | ✅ Done |
 | S12 | Run it locally and show it (no deployment) | ✅ Done |
-| S13 | Documentation and polish (**v1 complete**) | ⏭ Next |
+| S13 | Documentation and polish (**v1 complete**) | ✅ Done |
 | S14 | v2: CPRA corpus and retrieval evaluation | |
 | S15 | v2: grounded explanations | |
 | S16 | v2: polish | |
@@ -142,9 +142,21 @@ Each milestone ends with a working demo.
 - Tests: 134 domain, 135 detection, 34 LLM (8 new), 9 eval, 150 PDF plus 1 skipped by platform, 178 API integration (6 new), 29 synthetic data, 154 Vitest (6 new), 21 Playwright (2 new: the review screen under the policy, an inline script blocked). All passing locally (Edge, LocalDB).
 - Not done: the NVDA script (steps 1–32) still needs a person.
 
-## S13 – next
-- Branch `s13-docs`. See the design plan: `design.md`, `db-diagram.md`, `api.md`, `user-guide.md`, `privacy.md`, README screenshots and the metrics table, and gaps in test coverage. **v1 complete.**
-- Run the NVDA script in `docs/accessibility.md` (steps 1–32) and record the results.
+## S13 – done (v1 complete)
+- Branch `s13-docs`.
+- New pages: [design](design.md) with pipeline, structure and status diagrams, [database diagram](db-diagram.md), [API](api.md), [user guide](user-guide.md), [privacy](privacy.md).
+- README rewritten around the results: metrics by category, two steps from the evaluation log, the text layer before and after an export, four screenshots. The details that were there moved to the design page. `tests/Redactor.Web.E2E/demo/screenshots.mjs` takes the screenshots (`qwen3:8b`); it shares `app.mjs` with the recording script.
+- Tests that keep the documentation true (`DocumentationTests`): the API page against the registered endpoints and their roles, the database page against the EF Core model, a label for every audit action, and links between pages.
+- Coverage gaps filled. API: a redaction engine that removes nothing or refuses the file never leads to a download, a failed export does not withdraw an earlier good one, missing files, retries of a failing job without recording its text. The role checks now call every endpoint the application has instead of a list kept by hand. Web app: session expiry, sign-in state, sign-out, list and audit paging and filters.
+- Found and fixed: the audit page had labels for 5 of 25 actions, called the application's own work "Anonymous" and showed counts by category as `[object Object]`. Request numbers no longer break across lines.
+- Tests: 134 domain, 135 detection, 34 LLM, 9 eval, 150 PDF plus 1 skipped by platform, 162 API integration (10 new; 26 cases of the hand-kept role lists replaced by loops over all endpoints), 29 synthetic data, 170 Vitest (16 new), 21 Playwright. All passing locally (Edge, LocalDB).
+- The evaluation was not repeated: no detection code changed.
+- Not done: the NVDA script (steps 1–32) still needs a person.
+
+## Next
+- Run the NVDA script in `docs/accessibility.md` and record the results. It is the only v1 item left.
+- Check the chaptered text of AB 1821, which applies to requests received from 2027-01-01 (see the open issues).
+- S14 to S16 (v2: cited CPRA passages) are optional.
 - Deferred until the user approves spending: an Azure OpenAI provider with Bicep, and a comparison run on a hosted model.
 
 ## Open issues

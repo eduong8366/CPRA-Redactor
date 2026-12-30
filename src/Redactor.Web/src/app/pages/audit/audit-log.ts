@@ -128,16 +128,42 @@ export class AuditLog {
     });
   }
 
+  /** Who did it. Work the application does by itself has no user and the role "System". */
+  protected actor(event: AuditEvent): string {
+    if (event.actorUserName) {
+      return event.actorRole ? `${event.actorUserName} (${event.actorRole})` : event.actorUserName;
+    }
+    if (event.actorUserId) {
+      return 'Deleted user';
+    }
+    return event.actorRole ?? 'Not signed in';
+  }
+
   /** Details are stored as JSON of identifiers and field names; shown compactly. */
   protected details(json: string): string {
     try {
       const value = JSON.parse(json) as Record<string, unknown>;
       const parts = Object.entries(value)
         .filter(([, v]) => v !== null && v !== undefined)
-        .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : String(v)}`);
+        .map(([k, v]) => [k, detailText(v)])
+        .filter(([, text]) => text !== '')
+        .map(([k, text]) => `${k}: ${text}`);
       return parts.join('; ');
     } catch {
       return json;
     }
   }
+}
+
+/** Lists as "a, b" and counts such as {"EMAIL": 2} as "EMAIL 2". */
+function detailText(value: unknown): string {
+  if (Array.isArray(value)) {
+    return value.join(', ');
+  }
+  if (typeof value === 'object' && value !== null) {
+    return Object.entries(value)
+      .map(([k, v]) => `${k} ${String(v)}`)
+      .join(', ');
+  }
+  return String(value);
 }

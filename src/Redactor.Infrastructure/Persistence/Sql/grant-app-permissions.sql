@@ -3,7 +3,7 @@
 -- Run as a database administrator after migrations, for example:
 --   sqlcmd -S <server> -d Redactor -v AppUser="redactor-app" -i grant-app-permissions.sql
 --
--- Migrations run under a separate, privileged identity (the deployment pipeline in S12). The
+-- Run migrations under a separate, privileged identity. The
 -- application user can read and write data but cannot change the schema, and it can only INSERT and
 -- SELECT audit events. Together with the TR_AuditEvents_AppendOnly trigger and the hash chain this
 -- makes the audit log append-only:
@@ -27,7 +27,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON SCHEMA::dbo TO redactor_app_role;
 -- The audit log: insert and read only.
 DENY UPDATE, DELETE ON OBJECT::dbo.AuditEvents TO redactor_app_role;
 
--- Migration history is managed by the pipeline, not the app.
+-- Migration history is written by migrations, not the app.
 DENY INSERT, UPDATE, DELETE ON OBJECT::dbo.__EFMigrationsHistory TO redactor_app_role;
 
 IF DATABASE_PRINCIPAL_ID(N'$(AppUser)') IS NOT NULL

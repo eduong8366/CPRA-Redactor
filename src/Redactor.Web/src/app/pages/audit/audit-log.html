@@ -95,12 +95,7 @@
               <tr>
                 <td>{{ e.id }}</td>
                 <td>{{ e.occurredAtUtc | date: 'medium' }}</td>
-                <td>
-                  {{ e.actorUserName ?? (e.actorUserId ? 'Deleted user' : 'Anonymous') }}
-                  @if (e.actorRole) {
-                    <span class="role">({{ e.actorRole }})</span>
-                  }
-                </td>
+                <td>{{ actor(e) }}</td>
                 <td>
                   {{ actionLabel(e.action) }}
                   <code class="action-code">{{ e.action }}</code>

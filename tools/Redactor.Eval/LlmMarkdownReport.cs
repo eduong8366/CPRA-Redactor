@@ -45,6 +45,8 @@ internal static class LlmMarkdownReport
         Row("Released values flagged", s => s.Released.FlaggedRate, percent: true);
         md.AppendLine();
 
+        Line(md, $"![Bar chart of recall by category, rules only and rules plus AI. The table below has the same numbers.]({r.Name}.svg)");
+        md.AppendLine();
         md.AppendLine("## By category");
         md.AppendLine();
         md.AppendLine("| Category | Sensitive | Recall, rules only | Recall, rules plus AI | Precision, rules only | Precision, rules plus AI | F2, rules plus AI | Leak rate, rules plus AI | Released flagged, rules plus AI |");

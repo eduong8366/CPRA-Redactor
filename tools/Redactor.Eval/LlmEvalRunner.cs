@@ -71,6 +71,7 @@ internal static class LlmEvalRunner
             options.Ollama.ContextTokens);
     }
 
+    /// <param name="limit">Only the first documents of the split, for a quick check while tuning.</param>
     /// <param name="progress">Called with the run number, the documents done and the documents in all.</param>
     public static async Task<LlmEvalReport> RunAsync(
         Dataset dataset,
@@ -81,10 +82,11 @@ internal static class LlmEvalRunner
         LlmOptions options,
         LlmInfo info,
         int runs,
+        int? limit = null,
         Action<int, int, int>? progress = null)
     {
         var clock = Stopwatch.StartNew();
-        var documents = EvalRunner.Prepare(dataset, split);
+        var documents = EvalRunner.Prepare(dataset, split, limit);
         var detector = new ChatContextualDetector(chat, new NoCache(), new NoBudget(), new SystemClock(), Options.Create(options), NullLogger<ChatContextualDetector>.Instance);
         var scored = new List<(Scorecard, LlmStats)>();
 

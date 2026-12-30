@@ -13,13 +13,14 @@ internal static class EvalRunner
     /// <summary>A document of the split, extracted once, with the rules' detections.</summary>
     internal sealed record Prepared(string Id, RuleInput Input, IReadOnlyList<GoldLabel> Labels, IReadOnlyList<DetectedSpan> RuleDetections);
 
-    public static IReadOnlyList<Prepared> Prepare(Dataset dataset, string split)
+    public static IReadOnlyList<Prepared> Prepare(Dataset dataset, string split, int? limit = null)
     {
         var extractor = new PdfPigExtractor();
         var labels = dataset.Labels(split).ToLookup(l => l.DocumentId, StringComparer.Ordinal);
         return dataset.Manifest.Documents
             .Where(d => d.Split == split)
             .OrderBy(d => d.Id, StringComparer.Ordinal)
+            .Take(limit ?? int.MaxValue)
             .Select(doc =>
             {
                 var input = new RuleInput(extractor.Extract(File.ReadAllBytes(dataset.PdfPath(doc))));

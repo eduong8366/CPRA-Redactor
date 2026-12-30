@@ -34,10 +34,11 @@ internal static class Program
           --runs        How many times to run the model over the split (default: 3).
           --url         The Ollama server (default: http://localhost:11434).
           --max-output  The reply limit in tokens (default: the application's).
+          --limit       Only the first N documents of dev: a quick check while tuning (10 covers every template once).
           --trace       A file that gets every excerpt and reply, for error analysis on the synthetic data.
         """;
 
-    private static readonly string[] LlmOnly = ["provider", "model", "runs", "url", "max-output", "trace"];
+    private static readonly string[] LlmOnly = ["provider", "model", "runs", "url", "max-output", "limit", "trace"];
 
     internal static readonly JsonSerializerOptions TraceOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
@@ -124,9 +125,14 @@ internal static class Program
             return Fail($"--mode {LlmEvalRunner.RulesPlusLlm} needs --model.");
         }
 
-        if (!TryPositive(options, "runs", out var runs) || !TryPositive(options, "max-output", out var maxOutput))
+        if (!TryPositive(options, "runs", out var runs) || !TryPositive(options, "max-output", out var maxOutput) || !TryPositive(options, "limit", out var limit))
         {
-            return Fail("--runs and --max-output take a whole number above 0.");
+            return Fail("--runs, --max-output and --limit take a whole number above 0.");
+        }
+
+        if (split == "test" && limit is not null)
+        {
+            return Fail("--limit is for tuning on dev; the test split is measured whole.");
         }
 
         Uri? url = null;
@@ -160,6 +166,7 @@ internal static class Program
             settings,
             info,
             runs ?? 3,
+            limit,
             (run, done, all) =>
             {
                 if (done % 10 == 0 || done == all)
@@ -169,6 +176,7 @@ internal static class Program
             });
 
         await WriteAsync(outDir, name, report, LlmMarkdownReport.Write(report));
+        await File.WriteAllTextAsync(Path.Combine(outDir, name + ".svg"), ComparisonChart.Write(report), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         string Show(Func<Summary, double?> metric) => LlmMarkdownReport.Range(report.Over(metric), percent: true);
         Console.WriteLine($"Rules only:    recall {report.RulesOnly.AllCategories.Recall:P1}, precision {report.RulesOnly.AllCategories.Precision:P1}, leak {report.RulesOnly.AllCategories.LeakRate:P1}");
         Console.WriteLine($"Rules plus AI: recall {Show(s => s.AllCategories.Recall)}, precision {Show(s => s.AllCategories.Precision)}, leak {Show(s => s.AllCategories.LeakRate)}");

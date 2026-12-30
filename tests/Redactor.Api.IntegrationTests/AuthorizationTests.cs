@@ -3,89 +3,67 @@ using Redactor.Api.IntegrationTests.Infrastructure;
 
 namespace Redactor.Api.IntegrationTests;
 
-/// <summary>Who can call what. Grows as endpoints are added (extensions, holiday changes, approval, return and export are Supervisor-only).</summary>
+/// <summary>Who can call what. docs/api.md lists the expected role of each endpoint, and DocumentationTests compares the two.</summary>
 [Collection(ApiTestGroup.Name)]
 public sealed class AuthorizationTests(ApiFactory factory)
 {
-    public static TheoryData<string, string> ProtectedEndpoints => new()
-    {
-        { "GET", "/api/v1/requests" },
-        { "GET", "/api/v1/requests/1" },
-        { "POST", "/api/v1/requests" },
-        { "PUT", "/api/v1/requests/1" },
-        { "GET", "/api/v1/requests/1/deadline-preview" },
-        { "POST", "/api/v1/requests/1/extension" },
-        { "GET", "/api/v1/deadlines/preview?receivedDate=2027-01-15" },
-        { "GET", "/api/v1/deadlines/rules" },
-        { "GET", "/api/v1/deadlines/holidays?year=2027" },
-        { "POST", "/api/v1/deadlines/holidays" },
-        { "DELETE", "/api/v1/deadlines/holidays/2027-01-18" },
-        { "GET", "/api/v1/audit" },
-        { "GET", "/api/v1/audit/verify-chain" },
-        { "GET", "/api/v1/documents/1/suggestions" },
-        { "GET", "/api/v1/documents/1/workflow" },
-        { "POST", "/api/v1/documents/1/submit" },
-        { "POST", "/api/v1/documents/1/approve" },
-        { "POST", "/api/v1/documents/1/return" },
-        { "POST", "/api/v1/documents/1/exports" },
-        { "GET", "/api/v1/exports/1" },
-        { "GET", "/api/v1/exports/1/file" },
-        { "GET", "/api/v1/llm/status" },
-        { "GET", "/api/v1/llm/usage" },
-        { "POST", "/api/v1/auth/logout" },
-    };
+    /// <summary>Every endpoint of the running application, so a new one is covered without being listed here.</summary>
+    private IEnumerable<ApiEndpoint> Endpoints => ApiEndpoint.All(factory.Services);
 
-    public static TheoryData<string> SupervisorOnlyEndpoints => new()
-    {
-        "/api/v1/audit",
-        "/api/v1/audit/verify-chain",
-    };
-
-    [Theory]
-    [MemberData(nameof(ProtectedEndpoints))]
-    public async Task Anonymous_callers_get_401(string method, string path)
+    [Fact]
+    public async Task Anonymous_callers_get_401_from_every_protected_endpoint()
     {
         using var client = factory.CreateApiClient();
         await client.EnsureAntiforgeryAsync();
 
-        using var request = new HttpRequestMessage(new HttpMethod(method), new Uri(path, UriKind.Relative));
-        if (method is "POST" or "PUT")
-        {
-            request.Content = System.Net.Http.Json.JsonContent.Create(new { });
-        }
+        var open = await CallAsync(client, Endpoints.Where(e => e.Who != ApiEndpoint.Anyone), HttpStatusCode.Unauthorized);
 
-        var response = await client.Http.SendAsync(request);
-
-        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        open.ShouldBeEmpty();
     }
 
-    [Theory]
-    [MemberData(nameof(SupervisorOnlyEndpoints))]
-    public async Task Staff_get_403_from_supervisor_endpoints(string path)
+    [Fact]
+    public async Task Staff_get_403_from_every_supervisor_endpoint()
     {
         using var client = await factory.CreateStaffClientAsync();
 
-        (await client.GetAsync(path)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        var open = await CallAsync(client, Endpoints.Where(e => e.Who == ApiEndpoint.Supervisor), HttpStatusCode.Forbidden);
+
+        open.ShouldBeEmpty();
+    }
+
+    /// <summary>Calls each endpoint and returns the ones that did not answer as expected.</summary>
+    private static async Task<List<string>> CallAsync(TestApiClient client, IEnumerable<ApiEndpoint> endpoints, HttpStatusCode expected)
+    {
+        var list = endpoints.ToList();
+        list.ShouldNotBeEmpty();
+        var unexpected = new List<string>();
+        foreach (var endpoint in list)
+        {
+            using var request = new HttpRequestMessage(new HttpMethod(endpoint.Method), new Uri(endpoint.SamplePath, UriKind.Relative));
+            if (endpoint.Method is "POST" or "PUT" or "PATCH")
+            {
+                request.Content = endpoint.TakesForm ? new MultipartFormDataContent() : System.Net.Http.Json.JsonContent.Create(new { });
+            }
+
+            using var response = await client.Http.SendAsync(request);
+            if (response.StatusCode != expected)
+            {
+                unexpected.Add($"{endpoint.Method} {endpoint.Path}: {(int)response.StatusCode}");
+            }
+        }
+
+        return unexpected;
     }
 
     [Theory]
-    [MemberData(nameof(SupervisorOnlyEndpoints))]
+    [InlineData("/api/v1/audit")]
+    [InlineData("/api/v1/audit/verify-chain")]
+    [InlineData("/api/v1/llm/usage")]
     public async Task Supervisors_can_call_supervisor_endpoints(string path)
     {
         using var client = await factory.CreateSupervisorClientAsync();
 
         (await client.GetAsync(path)).StatusCode.ShouldBe(HttpStatusCode.OK);
-    }
-
-    [Theory]
-    [InlineData("/api/v1/documents/1/approve")]
-    [InlineData("/api/v1/documents/1/return")]
-    [InlineData("/api/v1/documents/1/exports")]
-    public async Task Staff_cannot_approve_return_or_export(string path)
-    {
-        using var client = await factory.CreateStaffClientAsync();
-
-        (await client.PostAsync(path, new { comment = "x" })).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
     }
 
     [Fact]

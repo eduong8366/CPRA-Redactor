@@ -12,7 +12,7 @@ public enum LlmProvider
     Ollama = 2,
 }
 
-/// <summary>The AI detector (section <c>Llm</c>). Azure OpenAI is added in S11.</summary>
+/// <summary>The AI detector (section <c>Llm</c>).</summary>
 public sealed class LlmOptions
 {
     public const string SectionName = "Llm";
@@ -67,6 +67,9 @@ public sealed class OllamaOptions
 
     /// <summary>The model's context window; Ollama's default (2,048 to 4,096) is too small for a chunk and the prompt.</summary>
     public int ContextTokens { get; set; } = 8192;
+
+    /// <summary>Lets a reasoning model think before it answers. Thinking tokens count against <see cref="LlmOptions.MaxOutputTokens"/>.</summary>
+    public bool Think { get; set; }
 }
 
 public sealed class FakeLlmOptions

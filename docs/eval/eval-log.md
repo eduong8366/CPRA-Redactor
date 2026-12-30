@@ -46,3 +46,26 @@ The first 20 `dev` documents (each template twice), one run, reply limit 4,000 t
 - **`qwen3.5:9b`** marked the doctor in medical letters as agency staff under `llm-3` and was slower, so `qwen3:8b` was chosen.
 
 The model, prompt `llm-4` and the code were frozen after this.
+
+## 3. Full `dev` measurement
+All 70 documents, three runs, `qwen3:8b` with `llm-4` ([report](rules-llm-dev.md)).
+
+| Measure | Rules only | Rules plus AI |
+|---|---:|---:|
+| Recall | 40.9% | 99.1% |
+| Precision | 66.8% | 75.7% (75.6% to 76.1%) |
+| F2 | 0.443 | 0.934 (0.933 to 0.935) |
+| Leak rate | 60.6% | 1.8% |
+| Released values flagged | 35.1% | 51.1% (50.1% to 51.6%) |
+
+No chunk failed; one reply per run needed its repair call. No value was unlocatable. Of 2,062 reasons, 33 (1.6%) repeated a value or a number in spite of the prompt; the check from ADR 0012 replaces those with a fixed sentence. The runs were nearly identical: only one document (dev-027) changed. No change was made to the detector after this run.
+
+**Still missed**
+- Medical phrases in the middle of a sentence: five conditions were missed whole in every run. Two of them (Crohn's disease and carpal tunnel syndrome) were found in other documents, so it is not the words themselves; the other three appear only once in `dev`.
+- Addresses that continue on the next page: in three case files the model gave only the part on one page, so the rest would leak. They count as detected, because recall needs only an overlap; the leak rate shows them.
+- One home address given by a speaker in meeting minutes.
+
+**Still flagged by mistake**
+- Every office phone number and staff email (140), from the rules.
+- 58 mentions of released names. Many are one employee repeated through an email thread or a case file, because the repeat finder copies the mistake. Speakers and commissioners in some minutes are the rest of the pattern.
+- Invoice and customer numbers called bank accounts (14, two in each invoice), although the prompt excludes them.

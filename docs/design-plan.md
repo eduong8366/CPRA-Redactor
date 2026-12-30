@@ -251,7 +251,7 @@ Each milestone ends with a working demo and an update to [roadmap.md](roadmap.md
 
 *Demo:* with Ollama or the Fake provider, a document shows rule and AI suggestions with reasons and confidence.
 
-**S11 – AI evaluation on a local model.** *(Changed on 2026-12-29: no spending, so no Azure OpenAI.)*
+**S11 – AI evaluation on a local model.** *(Done with `qwen3:8b`; see ADR 0013. Changed on 2026-12-29: no spending, so no Azure OpenAI.)*
 - Install Ollama and pull a local model (8B class, with structured JSON output); record the exact model and tag in the evaluation log.
 - Add a `rules+llm` mode to the evaluation harness, using the Ollama provider. The Fake provider never produces evaluation numbers.
 - Run the evaluation on the development set, rules-only against rules plus AI, 3 runs each, reported as mean and range.

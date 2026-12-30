@@ -15,8 +15,8 @@ Each milestone ends with a working demo.
 | S8 | Manual redactions and accessibility hardening | ✅ Done |
 | S9 | Approval workflow and true-redaction export with verification | ✅ Done |
 | S10 | LLM detector (local and fake providers) | ✅ Done |
-| S11 | AI evaluation (local model, no spending) | ⏭ Next |
-| S12 | Run it locally and show it (no deployment) | |
+| S11 | AI evaluation (local model, no spending) | ✅ Done |
+| S12 | Run it locally and show it (no deployment) | ⏭ Next |
 | S13 | Documentation and polish (**v1 complete**) | |
 | S14 | v2: CPRA corpus and retrieval evaluation | |
 | S15 | v2: grounded explanations | |
@@ -122,20 +122,28 @@ Each milestone ends with a working demo.
 - Not done: no real model has run (Ollama is not installed here), so prompt quality is unmeasured; the evaluation harness does not have a rules+AI mode yet (S11).
 - Tests: 134 domain (6 new: the acknowledgement rules, the AI run), 129 detection (30 new: chunker, prompt, schema, parsing, locating, reasons, the context fix), 26 LLM (new project `Redactor.Llm.Tests`: repair, malformed and failed chunks, timeouts, 429, cancellation, cache, budget and cap, lease callback, overlap merge, the fixture provider, the Ollama client through the real resilience pipeline with a fake server), 6 eval (3 new: every dev label inside a chunk at two sizes, the Fake provider locating every fixture value on its exact characters), 150 PDF plus 1 skipped (2 new: a timestamp holding a redacted number, a date entry that is not a date), 172 API integration (8 new), 29 synthetic data, 148 Vitest (8 new), 19 Playwright (2 new: AI suggestions and the banner confirmed with the keyboard, axe on both). All passing locally (Edge, LocalDB).
 
-## S11 – next
-- Branch `s11-local-eval`.
-- **No spending:** the user decided S11 costs nothing. The evaluation runs on a local model through the existing Ollama provider (RTX 4090). No Azure subscription, Azure OpenAI or paid API in this session.
-- Install Ollama and pull a local model (8B class, with structured JSON output); record the exact model and tag in the eval log.
-- `tools/Redactor.Eval`: a `--mode rules+llm` with `--provider` and `--runs 3` (mean and range), reusing `ChatContextualDetector` with in-memory cache and budget; report tokens, unlocatable and failed chunks (cost is $0 locally). Never with the Fake provider.
-- Tune `llm-1` on dev only; log each change and its effect in `docs/eval/eval-log.md` and bump the prompt version.
-- Run the held-out test split once, at the end; write `docs/eval/comparison.md`. State that the numbers are for a local open model, not a hosted one.
-- Deferred until the user approves spending: the Azure OpenAI provider and Bicep from the original S11 plan, and an optional hosted-model comparison run (for example Claude Haiku 5.5, roughly under $1 for the whole eval).
-- S12 after that (see the design plan): Azure deployment is dropped, because no free tier can run Ollama at no cost. S12 is a one-command local setup with seeded demo data, Ollama steps, a Content-Security-Policy, and a demo video and GIF.
+## S11 – done
+- Branch `s11-local-eval`. [ADR 0013](adr/0013-ai-evaluation-and-tuning.md), [evaluation log](eval/eval-log.md), [comparison](eval/comparison.md).
+- Ollama 0.40.26 on the development machine (RTX 4090). `qwen3:8b`, `qwen3.5:9b` and `llama3.1:8b` were compared on `dev`; `qwen3:8b` (Q4_K_M, digest `500a1f067a9f`) was chosen. Nothing was spent.
+- `tools/Redactor.Eval --mode rules+llm --model <tag>`: the application's detector after the rules, three runs without a cache, mean and range, the rules alone on the same documents, a chart (SVG), and the model digest and starting commit in each report. It refuses the Fake provider. `--limit` (dev only) for quick checks, `--trace` for error analysis.
+- Detector changes, each found by the evaluation: code finds the repeats of a value the model names, family names alone included (`RepeatFinder`); the model says whose each value is and code keeps the private ones (prompt `llm-4`); findings under 0.5 confidence are dropped; a rule's result is never replaced by the AI's category; the reply limit is 4,000 tokens; model thinking is off (`Llm:Ollama:Think`).
+- Results (rules only, then rules plus AI, mean of three runs): `dev` recall 40.9% to 99.1%, leak rate 60.6% to 1.8%, precision 66.8% to 75.7%. Held-out `test`, run once: recall 41.3% to 97.6%, leak rate 60.1% to 2.6%, precision 67.2% to 76.1%. In one test document (a medical letter) the patient's name was missed at every mention.
+- Corrected: the design plan said that the test split uses different phrasing. It does not; both splits come from the same templates and sentences, so the test result says little about new kinds of document.
+- Tests: 134 domain, 135 detection (6 new), 26 LLM, 9 eval (3 new), 150 PDF plus 1 skipped by platform, 172 API integration, 29 synthetic data, 148 Vitest, 19 Playwright. All passing locally (Edge, LocalDB). Smoke run of the real application with `qwen3:8b` on dev-010: AI suggestions appear next to the rules' in about 12 seconds, and a search of the log for names, addresses and conditions found none.
+
+## S12 – next
+- Branch `s12-local-demo`. See the design plan: a one-command local setup with seeded demo data, Ollama steps (`ollama pull qwen3:8b`), a Content-Security-Policy, and a demo video and GIF. No deployment.
+- Check what the app shows when Ollama is not running. The first request after starting Ollama took about two minutes on this machine (GPU warm-up), close to the 3-minute attempt timeout; warm the model up in the setup script.
 - Run the NVDA script in `docs/accessibility.md` (steps 1–30) and record the results.
+- Deferred until the user approves spending: an Azure OpenAI provider with Bicep, and a comparison run on a hosted model.
 
 ## Open issues
-- **No real model has run yet.** Ollama is not installed on the development machine (an RTX 4090 is available, so a local 8B model would be quick). The prompt `llm-1` is unmeasured; S11 measures it. The Fake provider measures nothing and must never produce evaluation numbers.
-- AI reasons are model-written text stored with the suggestion for the document's lifetime. The check replaces a reason containing a found value or three digits, but a paraphrase of private details would pass. Consider fixed reasons per category if S11 shows models quoting despite the prompt.
+- **The evaluation cannot show how the AI does on unfamiliar documents.** Both splits come from the same ten templates and sentences. A fairer test needs new templates or other people's documents (still synthetic), labeled and not used for tuning.
+- Addresses that continue on the next page are often found only in part (three of the `dev` case files), so the rest would be released. They count as detected in recall; the leak rate shows them. Consider extending an address that stops at a page end.
+- The repeat finder copies mistakes: an employee flagged once is flagged at every mention. "Reject all occurrences" on the review screen would make that one decision.
+- The model says `agency` for most office phone numbers and staff emails, but the rules still suggest them. That answer could mark or lower those suggestions; it must not hide them (ADR 0013).
+- The Fake provider measures nothing and must never produce evaluation numbers.
+- AI reasons are model-written text stored with the suggestion for the document's lifetime. The check replaces a reason containing a found value or three digits, but a paraphrase of private details would pass. In S11 1.6% of reasons quoted a value or number despite the prompt and were replaced; no paraphrase check was made.
 - Cache entries are not linked to documents: deleting a document early leaves its chunks' cached replies until the retention purge (at most 7 days from creation). `Llm:CacheEnabled=false` turns the cache off.
 - The budget reservation covers the first call only; a repair call can take a day slightly past the budget (the next reservation sees it).
 - The AI runs inside the extraction job, so the document stays "Processing" until it finishes. With a slow model on a CPU and 30 pages that can be many minutes; the lease is renewed before each call. Move it to its own job if that becomes a problem.
@@ -158,15 +166,15 @@ Each milestone ends with a working demo.
 - Optional: install gitleaks locally and add it as a pre-commit hook.
 - The `e2e` CI job ran green on the S8 pull request. The S9 test exports a document in CI on Linux; dev-010 has no images, so pdfSweep needs no System.Drawing there.
 - The manual text search runs in the browser over the document text. Fine at the 30-page cap; larger documents would need a server-side search that returns offsets.
-- Manual redactions have no "propagate to every occurrence" action: the search plus "Select all" covers it, so a reviewer sees each match first. Reconsider in S11 if AI suggestions make it common (AI suggestions already come one per occurrence, grouped by "Accept all occurrences").
+- Manual redactions have no "propagate to every occurrence" action: the search plus "Select all" covers it, so a reviewer sees each match first. Reconsider if AI suggestions make it common (AI suggestions already come one per occurrence, grouped by "Accept all occurrences").
 - The Blob document store (S4) is unused now that there is no deployment, and it was never tested against Azure. In S12, delete it or mark it unused.
 - When a Content-Security-Policy is added (S12), allow `worker-src 'self'` for `/pdfjs/pdf.worker.min.mjs`.
 - PdfPig reading order held on every S5 layout (tables, a two-column form, address blocks). It is still untested on multi-column flowing text and on PDFs from other producers (Word, OCR), since all synthetic files come from QuestPDF.
 - Deleting a request is not possible, so documents never orphan; if request deletion is added, decide what happens to their documents (the FK is `Restrict`).
 - Changing a template rewrites all 100 PDFs (about 4.6 MB). Regenerate only when a template or the extractor changes, and record the new dataset hash in eval reports.
 - The local development database has check requests with synthetic uploads (S5 browser check, S6 smoke run, three S7 review runs); the documents purge after 7 days.
-- Rules flag every phone number and email, so offices' numbers and staff emails are 140 of the dev false positives. An agency allow-list (own email domain, published numbers) would remove most of them; it is left out of the rules-only baseline on purpose (ADR 0008). Revisit after S11.
-- The rule heuristics (page furniture, cell continuation, column headers) are only tested on QuestPDF output. Try a few Word-exported and multi-column PDFs before S11.
+- Rules flag every phone number and email, so offices' numbers and staff emails are 140 of the dev false positives. An agency allow-list (own email domain, published numbers) would remove most of them; it is left out of the rules-only baseline on purpose (ADR 0008). S11 confirmed it: the AI does not remove them.
+- The rule heuristics (page furniture, cell continuation, column headers) are only tested on QuestPDF output. Try a few Word-exported and multi-column PDFs.
 - Change `RuleEngine.Version` (now `rules-1`) whenever a rule changes after this merge, and rerun the eval in the same commit (a test enforces the summary).
 - Bulk decisions (`POST /documents/{id}/suggestions/bulk` in the plan) are not built; Accept all occurrences covers the repeated-value case. Add them if reviewers ask for "accept all of this category".
 - Occurrence groups read the document text on each list or decision request. Fine at the 30-page cap; cache the keys per detection run if documents grow.

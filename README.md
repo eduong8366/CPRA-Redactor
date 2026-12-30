@@ -127,6 +127,20 @@ After the rules, an AI detector reads the document in chunks of about 2,000 toke
 
 If a chunk fails (the model is down, its reply stays malformed, or the budget runs out), the review screen shows **"AI detection incomplete for pages X–Y: review manually"**. The review cannot be submitted until a reviewer confirms reading those pages. Failures are never silent. See [ADR 0012](docs/adr/0012-ai-detector.md).
 
+**Measured** on 30 held-out synthetic documents with a local open model (`qwen3:8b`), mean of three runs:
+
+| | Rules only | Rules plus AI |
+|---|---:|---:|
+| Sensitive values suggested (recall) | 41.3% | 97.6% |
+| Characters that would leak if exactly the suggestions were redacted | 60.1% | 2.6% |
+| Suggestions that are right (precision) | 67.2% | 76.1% |
+
+In one of those documents the AI missed a patient's name at every mention, so a person still has to read everything. The held-out documents come from the same templates as the ones used for tuning, so real records will be harder. See the [comparison](docs/eval/comparison.md), with results by category and what went wrong, and [ADR 0013](docs/adr/0013-ai-evaluation-and-tuning.md).
+
+```bash
+dotnet run --project tools/Redactor.Eval -- --mode rules+llm --model qwen3:8b --split dev   # needs Ollama; about 20 minutes on an RTX 4090
+```
+
 Providers (`Llm:Provider`):
 
 | Provider | Use |

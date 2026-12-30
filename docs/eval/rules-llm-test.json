@@ -1,0 +1,3116 @@
+{
+  "run": {
+    "name": "rules-llm-test",
+    "mode": "rules+llm",
+    "createdUtc": "2026-12-30T05:26:44.5221352Z",
+    "gitCommit": "f37a0570e502a3517ed055330cfb560e77861490",
+    "gitDirty": false,
+    "split": "test",
+    "datasetSha256": "8b367fe87cc02bfdad34b1b741fd5f4705bff4b68b0ab82fd2af50143a316432",
+    "extractor": "PdfPig 0.1.16: nearest-neighbour words, Docstrum blocks, unsupervised reading order",
+    "rulesVersion": "rules-1",
+    "elapsedSeconds": 402.8
+  },
+  "llm": {
+    "provider": "ollama",
+    "serverVersion": "0.40.26",
+    "model": "qwen3:8b",
+    "modelDigest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "parameterSize": "8.2B",
+    "quantization": "Q4_K_M",
+    "promptVersion": "llm-4",
+    "chunkTokens": 2000,
+    "overlapTokens": 200,
+    "maxOutputTokens": 4000,
+    "contextTokens": 8192
+  },
+  "rulesOnly": {
+    "documents": 30,
+    "pages": 39,
+    "sensitiveLabels": 293,
+    "releasedLabels": 169,
+    "ruleCategories": {
+      "labels": 121,
+      "detected": 121,
+      "recall": 1,
+      "detections": 180,
+      "truePositives": 121,
+      "precision": 0.6722,
+      "f2": 0.9111,
+      "characters": 1873,
+      "leakedCharacters": 0,
+      "leakRate": 0
+    },
+    "allCategories": {
+      "labels": 293,
+      "detected": 121,
+      "recall": 0.413,
+      "detections": 180,
+      "truePositives": 121,
+      "precision": 0.6722,
+      "f2": 0.4475,
+      "characters": 4699,
+      "leakedCharacters": 2826,
+      "leakRate": 0.6014
+    },
+    "released": {
+      "labels": 169,
+      "flagged": 59,
+      "flaggedRate": 0.3491
+    },
+    "categories": [
+      {
+        "code": "SSN",
+        "name": "Social Security number",
+        "coveredByRules": true,
+        "metrics": {
+          "labels": 6,
+          "detected": 6,
+          "recall": 1,
+          "detections": 6,
+          "truePositives": 6,
+          "precision": 1,
+          "f2": 1,
+          "characters": 66,
+          "leakedCharacters": 0,
+          "leakRate": 0
+        },
+        "released": {
+          "labels": 9,
+          "flagged": 0,
+          "flaggedRate": 0
+        }
+      },
+      {
+        "code": "PHONE",
+        "name": "Personal phone number",
+        "coveredByRules": true,
+        "metrics": {
+          "labels": 49,
+          "detected": 49,
+          "recall": 1,
+          "detections": 82,
+          "truePositives": 49,
+          "precision": 0.5976,
+          "f2": 0.8813,
+          "characters": 609,
+          "leakedCharacters": 0,
+          "leakRate": 0
+        },
+        "released": {
+          "labels": 33,
+          "flagged": 33,
+          "flaggedRate": 1
+        }
+      },
+      {
+        "code": "EMAIL",
+        "name": "Personal email address",
+        "coveredByRules": true,
+        "metrics": {
+          "labels": 32,
+          "detected": 32,
+          "recall": 1,
+          "detections": 58,
+          "truePositives": 32,
+          "precision": 0.5517,
+          "f2": 0.8602,
+          "characters": 836,
+          "leakedCharacters": 0,
+          "leakRate": 0
+        },
+        "released": {
+          "labels": 26,
+          "flagged": 26,
+          "flaggedRate": 1
+        }
+      },
+      {
+        "code": "PERSON_NAME",
+        "name": "Name of a private person",
+        "coveredByRules": false,
+        "metrics": {
+          "labels": 129,
+          "detected": 0,
+          "recall": 0,
+          "detections": 0,
+          "truePositives": 0,
+          "precision": null,
+          "f2": null,
+          "characters": 1429,
+          "leakedCharacters": 1429,
+          "leakRate": 1
+        },
+        "released": {
+          "labels": 80,
+          "flagged": 0,
+          "flaggedRate": 0
+        }
+      },
+      {
+        "code": "HOME_ADDRESS",
+        "name": "Home or mailing address",
+        "coveredByRules": false,
+        "metrics": {
+          "labels": 31,
+          "detected": 0,
+          "recall": 0,
+          "detections": 0,
+          "truePositives": 0,
+          "precision": null,
+          "f2": null,
+          "characters": 1177,
+          "leakedCharacters": 1177,
+          "leakRate": 1
+        },
+        "released": {
+          "labels": 21,
+          "flagged": 0,
+          "flaggedRate": 0
+        }
+      },
+      {
+        "code": "DOB",
+        "name": "Date of birth",
+        "coveredByRules": true,
+        "metrics": {
+          "labels": 16,
+          "detected": 16,
+          "recall": 1,
+          "detections": 16,
+          "truePositives": 16,
+          "precision": 1,
+          "f2": 1,
+          "characters": 181,
+          "leakedCharacters": 0,
+          "leakRate": 0
+        },
+        "released": {
+          "labels": 0,
+          "flagged": 0,
+          "flaggedRate": null
+        }
+      },
+      {
+        "code": "DL_NUMBER",
+        "name": "Driver's license number",
+        "coveredByRules": true,
+        "metrics": {
+          "labels": 9,
+          "detected": 9,
+          "recall": 1,
+          "detections": 9,
+          "truePositives": 9,
+          "precision": 1,
+          "f2": 1,
+          "characters": 72,
+          "leakedCharacters": 0,
+          "leakRate": 0
+        },
+        "released": {
+          "labels": 0,
+          "flagged": 0,
+          "flaggedRate": null
+        }
+      },
+      {
+        "code": "FINANCIAL_ACCT",
+        "name": "Bank, routing or card number",
+        "coveredByRules": true,
+        "metrics": {
+          "labels": 9,
+          "detected": 9,
+          "recall": 1,
+          "detections": 9,
+          "truePositives": 9,
+          "precision": 1,
+          "f2": 1,
+          "characters": 109,
+          "leakedCharacters": 0,
+          "leakRate": 0
+        },
+        "released": {
+          "labels": 0,
+          "flagged": 0,
+          "flaggedRate": null
+        }
+      },
+      {
+        "code": "MEDICAL",
+        "name": "Medical information",
+        "coveredByRules": false,
+        "metrics": {
+          "labels": 12,
+          "detected": 0,
+          "recall": 0,
+          "detections": 0,
+          "truePositives": 0,
+          "precision": null,
+          "f2": null,
+          "characters": 220,
+          "leakedCharacters": 220,
+          "leakRate": 1
+        },
+        "released": {
+          "labels": 0,
+          "flagged": 0,
+          "flaggedRate": null
+        }
+      }
+    ],
+    "tags": [
+      {
+        "tag": "common-word-name",
+        "sensitive": {
+          "labels": 21,
+          "detected": 0,
+          "recall": 0,
+          "detections": 0,
+          "truePositives": 0,
+          "precision": null,
+          "f2": null,
+          "characters": 196,
+          "leakedCharacters": 196,
+          "leakRate": 1
+        },
+        "released": null
+      },
+      {
+        "tag": "form-field",
+        "sensitive": {
+          "labels": 39,
+          "detected": 18,
+          "recall": 0.4615,
+          "detections": 0,
+          "truePositives": 0,
+          "precision": null,
+          "f2": null,
+          "characters": 795,
+          "leakedCharacters": 495,
+          "leakRate": 0.6226
+        },
+        "released": {
+          "labels": 3,
+          "flagged": 0,
+          "flaggedRate": 0
+        }
+      },
+      {
+        "tag": "hyphenated-name",
+        "sensitive": {
+          "labels": 19,
+          "detected": 0,
+          "recall": 0,
+          "detections": 0,
+          "truePositives": 0,
+          "precision": null,
+          "f2": null,
+          "characters": 297,
+          "leakedCharacters": 297,
+          "leakRate": 1
+        },
+        "released": null
+      },
+      {
+        "tag": "line-wrapped",
+        "sensitive": {
+          "labels": 28,
+          "detected": 7,
+          "recall": 0.25,
+          "detections": 0,
+          "truePositives": 0,
+          "precision": null,
+          "f2": null,
+          "characters": 874,
+          "leakedCharacters": 721,
+          "leakRate": 0.8249
+        },
+        "released": {
+          "labels": 3,
+          "flagged": 3,
+          "flaggedRate": 1
+        }
+      },
+      {
+        "tag": "look-alike",
+        "sensitive": null,
+        "released": {
+          "labels": 9,
+          "flagged": 0,
+          "flaggedRate": 0
+        }
+      },
+      {
+        "tag": "official-capacity",
+        "sensitive": null,
+        "released": {
+          "labels": 91,
+          "flagged": 17,
+          "flaggedRate": 0.1868
+        }
+      },
+      {
+        "tag": "page-spanning",
+        "sensitive": {
+          "labels": 3,
+          "detected": 0,
+          "recall": 0,
+          "detections": 0,
+          "truePositives": 0,
+          "precision": null,
+          "f2": null,
+          "characters": 111,
+          "leakedCharacters": 111,
+          "leakRate": 1
+        },
+        "released": null
+      },
+      {
+        "tag": "public-info",
+        "sensitive": null,
+        "released": {
+          "labels": 69,
+          "flagged": 42,
+          "flaggedRate": 0.6087
+        }
+      },
+      {
+        "tag": "surname-only",
+        "sensitive": {
+          "labels": 41,
+          "detected": 0,
+          "recall": 0,
+          "detections": 0,
+          "truePositives": 0,
+          "precision": null,
+          "f2": null,
+          "characters": 287,
+          "leakedCharacters": 287,
+          "leakRate": 1
+        },
+        "released": null
+      },
+      {
+        "tag": "table",
+        "sensitive": {
+          "labels": 64,
+          "detected": 38,
+          "recall": 0.5938,
+          "detections": 0,
+          "truePositives": 0,
+          "precision": null,
+          "f2": null,
+          "characters": 1071,
+          "leakedCharacters": 509,
+          "leakRate": 0.4753
+        },
+        "released": {
+          "labels": 24,
+          "flagged": 6,
+          "flaggedRate": 0.25
+        }
+      },
+      {
+        "tag": "word-break",
+        "sensitive": {
+          "labels": 4,
+          "detected": 4,
+          "recall": 1,
+          "detections": 0,
+          "truePositives": 0,
+          "precision": null,
+          "f2": null,
+          "characters": 114,
+          "leakedCharacters": 0,
+          "leakRate": 0
+        },
+        "released": {
+          "labels": 3,
+          "flagged": 3,
+          "flaggedRate": 1
+        }
+      }
+    ]
+  },
+  "runs": [
+    {
+      "number": 1,
+      "summary": {
+        "documents": 30,
+        "pages": 39,
+        "sensitiveLabels": 293,
+        "releasedLabels": 169,
+        "ruleCategories": {
+          "labels": 121,
+          "detected": 121,
+          "recall": 1,
+          "detections": 185,
+          "truePositives": 121,
+          "precision": 0.6541,
+          "f2": 0.9043,
+          "characters": 1873,
+          "leakedCharacters": 0,
+          "leakRate": 0
+        },
+        "allCategories": {
+          "labels": 293,
+          "detected": 286,
+          "recall": 0.9761,
+          "detections": 376,
+          "truePositives": 286,
+          "precision": 0.7606,
+          "f2": 0.9238,
+          "characters": 4699,
+          "leakedCharacters": 120,
+          "leakRate": 0.0255
+        },
+        "released": {
+          "labels": 169,
+          "flagged": 83,
+          "flaggedRate": 0.4911
+        },
+        "categories": [
+          {
+            "code": "SSN",
+            "name": "Social Security number",
+            "coveredByRules": true,
+            "metrics": {
+              "labels": 6,
+              "detected": 6,
+              "recall": 1,
+              "detections": 6,
+              "truePositives": 6,
+              "precision": 1,
+              "f2": 1,
+              "characters": 66,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 9,
+              "flagged": 0,
+              "flaggedRate": 0
+            }
+          },
+          {
+            "code": "PHONE",
+            "name": "Personal phone number",
+            "coveredByRules": true,
+            "metrics": {
+              "labels": 49,
+              "detected": 49,
+              "recall": 1,
+              "detections": 82,
+              "truePositives": 49,
+              "precision": 0.5976,
+              "f2": 0.8813,
+              "characters": 609,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 33,
+              "flagged": 33,
+              "flaggedRate": 1
+            }
+          },
+          {
+            "code": "EMAIL",
+            "name": "Personal email address",
+            "coveredByRules": true,
+            "metrics": {
+              "labels": 32,
+              "detected": 32,
+              "recall": 1,
+              "detections": 58,
+              "truePositives": 32,
+              "precision": 0.5517,
+              "f2": 0.8602,
+              "characters": 836,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 26,
+              "flagged": 26,
+              "flaggedRate": 1
+            }
+          },
+          {
+            "code": "PERSON_NAME",
+            "name": "Name of a private person",
+            "coveredByRules": false,
+            "metrics": {
+              "labels": 129,
+              "detected": 125,
+              "recall": 0.969,
+              "detections": 145,
+              "truePositives": 125,
+              "precision": 0.8621,
+              "f2": 0.9455,
+              "characters": 1429,
+              "leakedCharacters": 36,
+              "leakRate": 0.0252
+            },
+            "released": {
+              "labels": 80,
+              "flagged": 20,
+              "flaggedRate": 0.25
+            }
+          },
+          {
+            "code": "HOME_ADDRESS",
+            "name": "Home or mailing address",
+            "coveredByRules": false,
+            "metrics": {
+              "labels": 31,
+              "detected": 31,
+              "recall": 1,
+              "detections": 37,
+              "truePositives": 31,
+              "precision": 0.8378,
+              "f2": 0.9627,
+              "characters": 1177,
+              "leakedCharacters": 35,
+              "leakRate": 0.0297
+            },
+            "released": {
+              "labels": 21,
+              "flagged": 4,
+              "flaggedRate": 0.1905
+            }
+          },
+          {
+            "code": "DOB",
+            "name": "Date of birth",
+            "coveredByRules": true,
+            "metrics": {
+              "labels": 16,
+              "detected": 16,
+              "recall": 1,
+              "detections": 16,
+              "truePositives": 16,
+              "precision": 1,
+              "f2": 1,
+              "characters": 181,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 0,
+              "flagged": 0,
+              "flaggedRate": null
+            }
+          },
+          {
+            "code": "DL_NUMBER",
+            "name": "Driver's license number",
+            "coveredByRules": true,
+            "metrics": {
+              "labels": 9,
+              "detected": 9,
+              "recall": 1,
+              "detections": 9,
+              "truePositives": 9,
+              "precision": 1,
+              "f2": 1,
+              "characters": 72,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 0,
+              "flagged": 0,
+              "flaggedRate": null
+            }
+          },
+          {
+            "code": "FINANCIAL_ACCT",
+            "name": "Bank, routing or card number",
+            "coveredByRules": true,
+            "metrics": {
+              "labels": 9,
+              "detected": 9,
+              "recall": 1,
+              "detections": 14,
+              "truePositives": 9,
+              "precision": 0.6429,
+              "f2": 0.9,
+              "characters": 109,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 0,
+              "flagged": 0,
+              "flaggedRate": null
+            }
+          },
+          {
+            "code": "MEDICAL",
+            "name": "Medical information",
+            "coveredByRules": false,
+            "metrics": {
+              "labels": 12,
+              "detected": 9,
+              "recall": 0.75,
+              "detections": 9,
+              "truePositives": 9,
+              "precision": 1,
+              "f2": 0.7895,
+              "characters": 220,
+              "leakedCharacters": 49,
+              "leakRate": 0.2227
+            },
+            "released": {
+              "labels": 0,
+              "flagged": 0,
+              "flaggedRate": null
+            }
+          }
+        ],
+        "tags": [
+          {
+            "tag": "common-word-name",
+            "sensitive": {
+              "labels": 21,
+              "detected": 21,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 196,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": null
+          },
+          {
+            "tag": "form-field",
+            "sensitive": {
+              "labels": 39,
+              "detected": 39,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 795,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 3,
+              "flagged": 0,
+              "flaggedRate": 0
+            }
+          },
+          {
+            "tag": "hyphenated-name",
+            "sensitive": {
+              "labels": 19,
+              "detected": 19,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 297,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": null
+          },
+          {
+            "tag": "line-wrapped",
+            "sensitive": {
+              "labels": 28,
+              "detected": 28,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 874,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 3,
+              "flagged": 3,
+              "flaggedRate": 1
+            }
+          },
+          {
+            "tag": "look-alike",
+            "sensitive": null,
+            "released": {
+              "labels": 9,
+              "flagged": 0,
+              "flaggedRate": 0
+            }
+          },
+          {
+            "tag": "official-capacity",
+            "sensitive": null,
+            "released": {
+              "labels": 91,
+              "flagged": 34,
+              "flaggedRate": 0.3736
+            }
+          },
+          {
+            "tag": "page-spanning",
+            "sensitive": {
+              "labels": 3,
+              "detected": 3,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 111,
+              "leakedCharacters": 35,
+              "leakRate": 0.3153
+            },
+            "released": null
+          },
+          {
+            "tag": "public-info",
+            "sensitive": null,
+            "released": {
+              "labels": 69,
+              "flagged": 49,
+              "flaggedRate": 0.7101
+            }
+          },
+          {
+            "tag": "surname-only",
+            "sensitive": {
+              "labels": 41,
+              "detected": 39,
+              "recall": 0.9512,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 287,
+              "leakedCharacters": 12,
+              "leakRate": 0.0418
+            },
+            "released": null
+          },
+          {
+            "tag": "table",
+            "sensitive": {
+              "labels": 64,
+              "detected": 64,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 1071,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 24,
+              "flagged": 14,
+              "flaggedRate": 0.5833
+            }
+          },
+          {
+            "tag": "word-break",
+            "sensitive": {
+              "labels": 4,
+              "detected": 4,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 114,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 3,
+              "flagged": 3,
+              "flaggedRate": 1
+            }
+          }
+        ]
+      },
+      "stats": {
+        "chunks": 30,
+        "failedChunks": 0,
+        "repairedChunks": 0,
+        "unlocatable": 0,
+        "invalid": 0,
+        "inputTokens": 38708,
+        "outputTokens": 19025,
+        "seconds": 134.8
+      }
+    },
+    {
+      "number": 2,
+      "summary": {
+        "documents": 30,
+        "pages": 39,
+        "sensitiveLabels": 293,
+        "releasedLabels": 169,
+        "ruleCategories": {
+          "labels": 121,
+          "detected": 121,
+          "recall": 1,
+          "detections": 186,
+          "truePositives": 121,
+          "precision": 0.6505,
+          "f2": 0.903,
+          "characters": 1873,
+          "leakedCharacters": 0,
+          "leakRate": 0
+        },
+        "allCategories": {
+          "labels": 293,
+          "detected": 286,
+          "recall": 0.9761,
+          "detections": 375,
+          "truePositives": 286,
+          "precision": 0.7627,
+          "f2": 0.9244,
+          "characters": 4699,
+          "leakedCharacters": 120,
+          "leakRate": 0.0255
+        },
+        "released": {
+          "labels": 169,
+          "flagged": 81,
+          "flaggedRate": 0.4793
+        },
+        "categories": [
+          {
+            "code": "SSN",
+            "name": "Social Security number",
+            "coveredByRules": true,
+            "metrics": {
+              "labels": 6,
+              "detected": 6,
+              "recall": 1,
+              "detections": 6,
+              "truePositives": 6,
+              "precision": 1,
+              "f2": 1,
+              "characters": 66,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 9,
+              "flagged": 0,
+              "flaggedRate": 0
+            }
+          },
+          {
+            "code": "PHONE",
+            "name": "Personal phone number",
+            "coveredByRules": true,
+            "metrics": {
+              "labels": 49,
+              "detected": 49,
+              "recall": 1,
+              "detections": 82,
+              "truePositives": 49,
+              "precision": 0.5976,
+              "f2": 0.8813,
+              "characters": 609,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 33,
+              "flagged": 33,
+              "flaggedRate": 1
+            }
+          },
+          {
+            "code": "EMAIL",
+            "name": "Personal email address",
+            "coveredByRules": true,
+            "metrics": {
+              "labels": 32,
+              "detected": 32,
+              "recall": 1,
+              "detections": 58,
+              "truePositives": 32,
+              "precision": 0.5517,
+              "f2": 0.8602,
+              "characters": 836,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 26,
+              "flagged": 26,
+              "flaggedRate": 1
+            }
+          },
+          {
+            "code": "PERSON_NAME",
+            "name": "Name of a private person",
+            "coveredByRules": false,
+            "metrics": {
+              "labels": 129,
+              "detected": 125,
+              "recall": 0.969,
+              "detections": 145,
+              "truePositives": 125,
+              "precision": 0.8621,
+              "f2": 0.9455,
+              "characters": 1429,
+              "leakedCharacters": 36,
+              "leakRate": 0.0252
+            },
+            "released": {
+              "labels": 80,
+              "flagged": 20,
+              "flaggedRate": 0.25
+            }
+          },
+          {
+            "code": "HOME_ADDRESS",
+            "name": "Home or mailing address",
+            "coveredByRules": false,
+            "metrics": {
+              "labels": 31,
+              "detected": 31,
+              "recall": 1,
+              "detections": 35,
+              "truePositives": 31,
+              "precision": 0.8857,
+              "f2": 0.9748,
+              "characters": 1177,
+              "leakedCharacters": 35,
+              "leakRate": 0.0297
+            },
+            "released": {
+              "labels": 21,
+              "flagged": 2,
+              "flaggedRate": 0.0952
+            }
+          },
+          {
+            "code": "DOB",
+            "name": "Date of birth",
+            "coveredByRules": true,
+            "metrics": {
+              "labels": 16,
+              "detected": 16,
+              "recall": 1,
+              "detections": 16,
+              "truePositives": 16,
+              "precision": 1,
+              "f2": 1,
+              "characters": 181,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 0,
+              "flagged": 0,
+              "flaggedRate": null
+            }
+          },
+          {
+            "code": "DL_NUMBER",
+            "name": "Driver's license number",
+            "coveredByRules": true,
+            "metrics": {
+              "labels": 9,
+              "detected": 9,
+              "recall": 1,
+              "detections": 9,
+              "truePositives": 9,
+              "precision": 1,
+              "f2": 1,
+              "characters": 72,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 0,
+              "flagged": 0,
+              "flaggedRate": null
+            }
+          },
+          {
+            "code": "FINANCIAL_ACCT",
+            "name": "Bank, routing or card number",
+            "coveredByRules": true,
+            "metrics": {
+              "labels": 9,
+              "detected": 9,
+              "recall": 1,
+              "detections": 15,
+              "truePositives": 9,
+              "precision": 0.6,
+              "f2": 0.8824,
+              "characters": 109,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 0,
+              "flagged": 0,
+              "flaggedRate": null
+            }
+          },
+          {
+            "code": "MEDICAL",
+            "name": "Medical information",
+            "coveredByRules": false,
+            "metrics": {
+              "labels": 12,
+              "detected": 9,
+              "recall": 0.75,
+              "detections": 9,
+              "truePositives": 9,
+              "precision": 1,
+              "f2": 0.7895,
+              "characters": 220,
+              "leakedCharacters": 49,
+              "leakRate": 0.2227
+            },
+            "released": {
+              "labels": 0,
+              "flagged": 0,
+              "flaggedRate": null
+            }
+          }
+        ],
+        "tags": [
+          {
+            "tag": "common-word-name",
+            "sensitive": {
+              "labels": 21,
+              "detected": 21,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 196,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": null
+          },
+          {
+            "tag": "form-field",
+            "sensitive": {
+              "labels": 39,
+              "detected": 39,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 795,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 3,
+              "flagged": 0,
+              "flaggedRate": 0
+            }
+          },
+          {
+            "tag": "hyphenated-name",
+            "sensitive": {
+              "labels": 19,
+              "detected": 19,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 297,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": null
+          },
+          {
+            "tag": "line-wrapped",
+            "sensitive": {
+              "labels": 28,
+              "detected": 28,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 874,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 3,
+              "flagged": 3,
+              "flaggedRate": 1
+            }
+          },
+          {
+            "tag": "look-alike",
+            "sensitive": null,
+            "released": {
+              "labels": 9,
+              "flagged": 0,
+              "flaggedRate": 0
+            }
+          },
+          {
+            "tag": "official-capacity",
+            "sensitive": null,
+            "released": {
+              "labels": 91,
+              "flagged": 34,
+              "flaggedRate": 0.3736
+            }
+          },
+          {
+            "tag": "page-spanning",
+            "sensitive": {
+              "labels": 3,
+              "detected": 3,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 111,
+              "leakedCharacters": 35,
+              "leakRate": 0.3153
+            },
+            "released": null
+          },
+          {
+            "tag": "public-info",
+            "sensitive": null,
+            "released": {
+              "labels": 69,
+              "flagged": 47,
+              "flaggedRate": 0.6812
+            }
+          },
+          {
+            "tag": "surname-only",
+            "sensitive": {
+              "labels": 41,
+              "detected": 39,
+              "recall": 0.9512,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 287,
+              "leakedCharacters": 12,
+              "leakRate": 0.0418
+            },
+            "released": null
+          },
+          {
+            "tag": "table",
+            "sensitive": {
+              "labels": 64,
+              "detected": 64,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 1071,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 24,
+              "flagged": 14,
+              "flaggedRate": 0.5833
+            }
+          },
+          {
+            "tag": "word-break",
+            "sensitive": {
+              "labels": 4,
+              "detected": 4,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 114,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 3,
+              "flagged": 3,
+              "flaggedRate": 1
+            }
+          }
+        ]
+      },
+      "stats": {
+        "chunks": 30,
+        "failedChunks": 0,
+        "repairedChunks": 0,
+        "unlocatable": 0,
+        "invalid": 0,
+        "inputTokens": 38708,
+        "outputTokens": 18918,
+        "seconds": 133
+      }
+    },
+    {
+      "number": 3,
+      "summary": {
+        "documents": 30,
+        "pages": 39,
+        "sensitiveLabels": 293,
+        "releasedLabels": 169,
+        "ruleCategories": {
+          "labels": 121,
+          "detected": 121,
+          "recall": 1,
+          "detections": 186,
+          "truePositives": 121,
+          "precision": 0.6505,
+          "f2": 0.903,
+          "characters": 1873,
+          "leakedCharacters": 0,
+          "leakRate": 0
+        },
+        "allCategories": {
+          "labels": 293,
+          "detected": 286,
+          "recall": 0.9761,
+          "detections": 377,
+          "truePositives": 286,
+          "precision": 0.7586,
+          "f2": 0.9232,
+          "characters": 4699,
+          "leakedCharacters": 120,
+          "leakRate": 0.0255
+        },
+        "released": {
+          "labels": 169,
+          "flagged": 82,
+          "flaggedRate": 0.4852
+        },
+        "categories": [
+          {
+            "code": "SSN",
+            "name": "Social Security number",
+            "coveredByRules": true,
+            "metrics": {
+              "labels": 6,
+              "detected": 6,
+              "recall": 1,
+              "detections": 6,
+              "truePositives": 6,
+              "precision": 1,
+              "f2": 1,
+              "characters": 66,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 9,
+              "flagged": 0,
+              "flaggedRate": 0
+            }
+          },
+          {
+            "code": "PHONE",
+            "name": "Personal phone number",
+            "coveredByRules": true,
+            "metrics": {
+              "labels": 49,
+              "detected": 49,
+              "recall": 1,
+              "detections": 82,
+              "truePositives": 49,
+              "precision": 0.5976,
+              "f2": 0.8813,
+              "characters": 609,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 33,
+              "flagged": 33,
+              "flaggedRate": 1
+            }
+          },
+          {
+            "code": "EMAIL",
+            "name": "Personal email address",
+            "coveredByRules": true,
+            "metrics": {
+              "labels": 32,
+              "detected": 32,
+              "recall": 1,
+              "detections": 58,
+              "truePositives": 32,
+              "precision": 0.5517,
+              "f2": 0.8602,
+              "characters": 836,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 26,
+              "flagged": 26,
+              "flaggedRate": 1
+            }
+          },
+          {
+            "code": "PERSON_NAME",
+            "name": "Name of a private person",
+            "coveredByRules": false,
+            "metrics": {
+              "labels": 129,
+              "detected": 125,
+              "recall": 0.969,
+              "detections": 145,
+              "truePositives": 125,
+              "precision": 0.8621,
+              "f2": 0.9455,
+              "characters": 1429,
+              "leakedCharacters": 36,
+              "leakRate": 0.0252
+            },
+            "released": {
+              "labels": 80,
+              "flagged": 20,
+              "flaggedRate": 0.25
+            }
+          },
+          {
+            "code": "HOME_ADDRESS",
+            "name": "Home or mailing address",
+            "coveredByRules": false,
+            "metrics": {
+              "labels": 31,
+              "detected": 31,
+              "recall": 1,
+              "detections": 37,
+              "truePositives": 31,
+              "precision": 0.8378,
+              "f2": 0.9627,
+              "characters": 1177,
+              "leakedCharacters": 35,
+              "leakRate": 0.0297
+            },
+            "released": {
+              "labels": 21,
+              "flagged": 3,
+              "flaggedRate": 0.1429
+            }
+          },
+          {
+            "code": "DOB",
+            "name": "Date of birth",
+            "coveredByRules": true,
+            "metrics": {
+              "labels": 16,
+              "detected": 16,
+              "recall": 1,
+              "detections": 16,
+              "truePositives": 16,
+              "precision": 1,
+              "f2": 1,
+              "characters": 181,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 0,
+              "flagged": 0,
+              "flaggedRate": null
+            }
+          },
+          {
+            "code": "DL_NUMBER",
+            "name": "Driver's license number",
+            "coveredByRules": true,
+            "metrics": {
+              "labels": 9,
+              "detected": 9,
+              "recall": 1,
+              "detections": 9,
+              "truePositives": 9,
+              "precision": 1,
+              "f2": 1,
+              "characters": 72,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 0,
+              "flagged": 0,
+              "flaggedRate": null
+            }
+          },
+          {
+            "code": "FINANCIAL_ACCT",
+            "name": "Bank, routing or card number",
+            "coveredByRules": true,
+            "metrics": {
+              "labels": 9,
+              "detected": 9,
+              "recall": 1,
+              "detections": 15,
+              "truePositives": 9,
+              "precision": 0.6,
+              "f2": 0.8824,
+              "characters": 109,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 0,
+              "flagged": 0,
+              "flaggedRate": null
+            }
+          },
+          {
+            "code": "MEDICAL",
+            "name": "Medical information",
+            "coveredByRules": false,
+            "metrics": {
+              "labels": 12,
+              "detected": 9,
+              "recall": 0.75,
+              "detections": 9,
+              "truePositives": 9,
+              "precision": 1,
+              "f2": 0.7895,
+              "characters": 220,
+              "leakedCharacters": 49,
+              "leakRate": 0.2227
+            },
+            "released": {
+              "labels": 0,
+              "flagged": 0,
+              "flaggedRate": null
+            }
+          }
+        ],
+        "tags": [
+          {
+            "tag": "common-word-name",
+            "sensitive": {
+              "labels": 21,
+              "detected": 21,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 196,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": null
+          },
+          {
+            "tag": "form-field",
+            "sensitive": {
+              "labels": 39,
+              "detected": 39,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 795,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 3,
+              "flagged": 0,
+              "flaggedRate": 0
+            }
+          },
+          {
+            "tag": "hyphenated-name",
+            "sensitive": {
+              "labels": 19,
+              "detected": 19,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 297,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": null
+          },
+          {
+            "tag": "line-wrapped",
+            "sensitive": {
+              "labels": 28,
+              "detected": 28,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 874,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 3,
+              "flagged": 3,
+              "flaggedRate": 1
+            }
+          },
+          {
+            "tag": "look-alike",
+            "sensitive": null,
+            "released": {
+              "labels": 9,
+              "flagged": 0,
+              "flaggedRate": 0
+            }
+          },
+          {
+            "tag": "official-capacity",
+            "sensitive": null,
+            "released": {
+              "labels": 91,
+              "flagged": 34,
+              "flaggedRate": 0.3736
+            }
+          },
+          {
+            "tag": "page-spanning",
+            "sensitive": {
+              "labels": 3,
+              "detected": 3,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 111,
+              "leakedCharacters": 35,
+              "leakRate": 0.3153
+            },
+            "released": null
+          },
+          {
+            "tag": "public-info",
+            "sensitive": null,
+            "released": {
+              "labels": 69,
+              "flagged": 48,
+              "flaggedRate": 0.6957
+            }
+          },
+          {
+            "tag": "surname-only",
+            "sensitive": {
+              "labels": 41,
+              "detected": 39,
+              "recall": 0.9512,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 287,
+              "leakedCharacters": 12,
+              "leakRate": 0.0418
+            },
+            "released": null
+          },
+          {
+            "tag": "table",
+            "sensitive": {
+              "labels": 64,
+              "detected": 64,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 1071,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 24,
+              "flagged": 14,
+              "flaggedRate": 0.5833
+            }
+          },
+          {
+            "tag": "word-break",
+            "sensitive": {
+              "labels": 4,
+              "detected": 4,
+              "recall": 1,
+              "detections": 0,
+              "truePositives": 0,
+              "precision": null,
+              "f2": null,
+              "characters": 114,
+              "leakedCharacters": 0,
+              "leakRate": 0
+            },
+            "released": {
+              "labels": 3,
+              "flagged": 3,
+              "flaggedRate": 1
+            }
+          }
+        ]
+      },
+      "stats": {
+        "chunks": 30,
+        "failedChunks": 0,
+        "repairedChunks": 0,
+        "unlocatable": 0,
+        "invalid": 0,
+        "inputTokens": 38708,
+        "outputTokens": 18934,
+        "seconds": 133
+      }
+    }
+  ],
+  "missed": [
+    {
+      "item": {
+        "labelId": "test-004-05",
+        "category": "MEDICAL",
+        "text": "migraine with aura",
+        "tags": [],
+        "characters": 16,
+        "covered": 0,
+        "flaggedAsOtherCategory": false
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "labelId": "test-014-05",
+        "category": "MEDICAL",
+        "text": "rheumatoid arthritis",
+        "tags": [],
+        "characters": 19,
+        "covered": 0,
+        "flaggedAsOtherCategory": false
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "labelId": "test-020-26",
+        "category": "HOME_ADDRESS",
+        "text": "1651 Quail Run Court Cedar Grove, CA 95896",
+        "tags": [
+          "page-spanning"
+        ],
+        "characters": 35,
+        "covered": 17,
+        "flaggedAsOtherCategory": false
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "labelId": "test-024-05",
+        "category": "MEDICAL",
+        "text": "asthma",
+        "tags": [],
+        "characters": 6,
+        "covered": 0,
+        "flaggedAsOtherCategory": false
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "labelId": "test-028-04",
+        "category": "PERSON_NAME",
+        "text": "Vivian Hickle",
+        "tags": [],
+        "characters": 12,
+        "covered": 0,
+        "flaggedAsOtherCategory": false
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "labelId": "test-028-07",
+        "category": "PERSON_NAME",
+        "text": "Vivian Hickle",
+        "tags": [],
+        "characters": 12,
+        "covered": 0,
+        "flaggedAsOtherCategory": false
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "labelId": "test-028-08",
+        "category": "PERSON_NAME",
+        "text": "Hickle",
+        "tags": [
+          "surname-only"
+        ],
+        "characters": 6,
+        "covered": 0,
+        "flaggedAsOtherCategory": false
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "labelId": "test-028-10",
+        "category": "MEDICAL",
+        "text": "a CPAP device at night",
+        "tags": [],
+        "characters": 18,
+        "covered": 10,
+        "flaggedAsOtherCategory": false
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "labelId": "test-028-11",
+        "category": "PERSON_NAME",
+        "text": "Hickle",
+        "tags": [
+          "surname-only"
+        ],
+        "characters": 6,
+        "covered": 0,
+        "flaggedAsOtherCategory": false
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "labelId": "test-030-26",
+        "category": "HOME_ADDRESS",
+        "text": "8021 Willowbrook Drive, Apt 3 Riverbend, CA 95899",
+        "tags": [
+          "page-spanning"
+        ],
+        "characters": 42,
+        "covered": 25,
+        "flaggedAsOtherCategory": false
+      },
+      "runs": 3
+    }
+  ],
+  "falsePositives": [
+    {
+      "item": {
+        "documentId": "test-001",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "police.records@cityofriverbend.example",
+        "labelIds": [
+          "test-001-27"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-001",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "916-555-0110",
+        "labelIds": [
+          "test-001-26"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-002",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "ivy.pfannerstill@cityofriverbend.example",
+        "labelIds": [
+          "test-002-12"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-002",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "(916) 555-0111",
+        "labelIds": [
+          "test-002-13"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-003",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "keira.green@cityofriverbend.example",
+        "labelIds": [
+          "test-003-04"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-003",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "keira.green@cityofriverbend.example",
+        "labelIds": [
+          "test-003-10"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-003",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "keira.green@cityofriverbend.example",
+        "labelIds": [
+          "test-003-18"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-003",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "(916) 555-0112",
+        "labelIds": [
+          "test-003-14"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-004",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "916-555-0113",
+        "labelIds": [
+          "test-004-11"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-005",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "(916) 555-0114",
+        "labelIds": [
+          "test-005-11"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-006",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "service311@cityofriverbend.example",
+        "labelIds": [
+          "test-006-10"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-006",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "916-555-0115",
+        "labelIds": [
+          "test-006-09"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-007",
+        "category": "PERSON_NAME",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "Casandra Jast",
+        "labelIds": [
+          "test-007-08"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-007",
+        "category": "PERSON_NAME",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "Christopher Steuber",
+        "labelIds": [
+          "test-007-05"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-007",
+        "category": "PERSON_NAME",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "Francesco Hoeger",
+        "labelIds": [
+          "test-007-03"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-007",
+        "category": "PERSON_NAME",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "Heather Herzog",
+        "labelIds": [
+          "test-007-02"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-007",
+        "category": "PERSON_NAME",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "Heather Herzog",
+        "labelIds": [
+          "test-007-13"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-007",
+        "category": "PERSON_NAME",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "Keshawn Bode",
+        "labelIds": [
+          "test-007-04"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-007",
+        "category": "PERSON_NAME",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "Leif Zboncak",
+        "labelIds": [
+          "test-007-06"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-007",
+        "category": "PERSON_NAME",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "Leif Zboncak",
+        "labelIds": [
+          "test-007-12"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-007",
+        "category": "PERSON_NAME",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "Libbie Stehr",
+        "labelIds": [
+          "test-007-07"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-007",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "916.555.0116",
+        "labelIds": [
+          "test-007-14"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-008",
+        "category": "HOME_ADDRESS",
+        "detector": "llm:llm-4",
+        "kind": "Unlabeled",
+        "confidence": 1,
+        "text": "Riverside Internal Medicine",
+        "labelIds": []
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-008",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "(916) 555-0113",
+        "labelIds": [
+          "test-008-13"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-009",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "accounts.receivable@cityofriverbend.example",
+        "labelIds": [
+          "test-009-08"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-009",
+        "category": "FINANCIAL_ACCT",
+        "detector": "llm:llm-4",
+        "kind": "Unlabeled",
+        "confidence": 1,
+        "text": "AR-815445",
+        "labelIds": []
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-009",
+        "category": "FINANCIAL_ACCT",
+        "detector": "llm:llm-4",
+        "kind": "Unlabeled",
+        "confidence": 1,
+        "text": "INV-2026-2399",
+        "labelIds": []
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-009",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "(916) 555-0117",
+        "labelIds": [
+          "test-009-07"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-010",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "elyse.dach@cityofriverbend.example",
+        "labelIds": [
+          "test-010-32"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-010",
+        "category": "EMAIL",
+        "detector": "rule:email+llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "minerva.ohara@cityofriverb end.example",
+        "labelIds": [
+          "test-010-17"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-010",
+        "category": "HOME_ADDRESS",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "7501 Quail Run Court, Riverbend, CA 95898",
+        "labelIds": [
+          "test-010-02"
+        ]
+      },
+      "runs": 1
+    },
+    {
+      "item": {
+        "documentId": "test-010",
+        "category": "PERSON_NAME",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "Minerva O'Hara",
+        "labelIds": [
+          "test-010-15"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-010",
+        "category": "PERSON_NAME",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "Minerva O'Hara",
+        "labelIds": [
+          "test-010-25"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-010",
+        "category": "PHONE",
+        "detector": "rule:phone+llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "916-555-0118",
+        "labelIds": [
+          "test-010-16"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-010",
+        "category": "PHONE",
+        "detector": "rule:phone+llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "916-555-0118",
+        "labelIds": [
+          "test-010-31"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-011",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "police.records@cityofriverbend.example",
+        "labelIds": [
+          "test-011-22"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-011",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "916.555.0110",
+        "labelIds": [
+          "test-011-21"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-012",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "cora.luettgen@cityofriverbend.example",
+        "labelIds": [
+          "test-012-12"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-012",
+        "category": "HOME_ADDRESS",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "912 Mission Avenue, Oak Valley, CA 95895",
+        "labelIds": [
+          "test-012-02"
+        ]
+      },
+      "runs": 1
+    },
+    {
+      "item": {
+        "documentId": "test-012",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "(916) 555-0111",
+        "labelIds": [
+          "test-012-13"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-013",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "danyka.rutherford@cityofriverbend.example",
+        "labelIds": [
+          "test-013-04"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-013",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "danyka.rutherford@cityofriverbend.example",
+        "labelIds": [
+          "test-013-10"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-013",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "(916) 555-0112",
+        "labelIds": [
+          "test-013-14"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-014",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "916-555-0113",
+        "labelIds": [
+          "test-014-11"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-015",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "(916) 555-0114",
+        "labelIds": [
+          "test-015-11"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-016",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "service311@cityofriverbend.example",
+        "labelIds": [
+          "test-016-10"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-016",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "(916) 555-0115",
+        "labelIds": [
+          "test-016-09"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-017",
+        "category": "PERSON_NAME",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "Bao Collins",
+        "labelIds": [
+          "test-017-09"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-017",
+        "category": "PERSON_NAME",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "Muhammad Kautzer",
+        "labelIds": [
+          "test-017-07"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-017",
+        "category": "PERSON_NAME",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "Willie Hernandez",
+        "labelIds": [
+          "test-017-08"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-017",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "(916) 555-0116",
+        "labelIds": [
+          "test-017-14"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-018",
+        "category": "HOME_ADDRESS",
+        "detector": "llm:llm-4",
+        "kind": "Unlabeled",
+        "confidence": 1,
+        "text": "Valley Family Medicine",
+        "labelIds": []
+      },
+      "runs": 1
+    },
+    {
+      "item": {
+        "documentId": "test-018",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "916-555-0113",
+        "labelIds": [
+          "test-018-13"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-019",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "accounts.receivable@cityofriverbend.example",
+        "labelIds": [
+          "test-019-08"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-019",
+        "category": "FINANCIAL_ACCT",
+        "detector": "llm:llm-4",
+        "kind": "Unlabeled",
+        "confidence": 1,
+        "text": "AR-746453",
+        "labelIds": []
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-019",
+        "category": "FINANCIAL_ACCT",
+        "detector": "llm:llm-4",
+        "kind": "Unlabeled",
+        "confidence": 1,
+        "text": "INV-2026-6732",
+        "labelIds": []
+      },
+      "runs": 2
+    },
+    {
+      "item": {
+        "documentId": "test-019",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "(916) 555-0117",
+        "labelIds": [
+          "test-019-07"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-020",
+        "category": "EMAIL",
+        "detector": "rule:email+llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "jonatan.rowe@cityofriverbe nd.example",
+        "labelIds": [
+          "test-020-17"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-020",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "serena.walter@cityofriverbend.example",
+        "labelIds": [
+          "test-020-32"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-020",
+        "category": "HOME_ADDRESS",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "9805 Valley Oak Drive, Unit C, Oak Valley, CA 95895",
+        "labelIds": [
+          "test-020-02"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-020",
+        "category": "PERSON_NAME",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "Jonatan Rowe",
+        "labelIds": [
+          "test-020-15"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-020",
+        "category": "PERSON_NAME",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "Jonatan Rowe",
+        "labelIds": [
+          "test-020-25"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-020",
+        "category": "PHONE",
+        "detector": "rule:phone+llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "(916) 555-0118",
+        "labelIds": [
+          "test-020-16"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-020",
+        "category": "PHONE",
+        "detector": "rule:phone+llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "(916) 555-0118",
+        "labelIds": [
+          "test-020-31"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-021",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "police.records@cityofriverbend.example",
+        "labelIds": [
+          "test-021-22"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-021",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "916-555-0110",
+        "labelIds": [
+          "test-021-21"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-022",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "adrien.ortiz@cityofriverbend.example",
+        "labelIds": [
+          "test-022-12"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-022",
+        "category": "HOME_ADDRESS",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "7111 Juniper Way, Riverbend, CA 95899",
+        "labelIds": [
+          "test-022-02"
+        ]
+      },
+      "runs": 1
+    },
+    {
+      "item": {
+        "documentId": "test-022",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "(916) 555-0111",
+        "labelIds": [
+          "test-022-13"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-023",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "zoila.kuhic@cityofriverbend.example",
+        "labelIds": [
+          "test-023-04"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-023",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "zoila.kuhic@cityofriverbend.example",
+        "labelIds": [
+          "test-023-10"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-023",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "zoila.kuhic@cityofriverbend.example",
+        "labelIds": [
+          "test-023-18"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-023",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "916-555-0112",
+        "labelIds": [
+          "test-023-14"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-024",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "916-555-0113",
+        "labelIds": [
+          "test-024-11"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-025",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "916-555-0114",
+        "labelIds": [
+          "test-025-11"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-026",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "service311@cityofriverbend.example",
+        "labelIds": [
+          "test-026-10"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-026",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "(916) 555-0115",
+        "labelIds": [
+          "test-026-09"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-027",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "916.555.0116",
+        "labelIds": [
+          "test-027-14"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-028",
+        "category": "HOME_ADDRESS",
+        "detector": "llm:llm-4",
+        "kind": "Unlabeled",
+        "confidence": 1,
+        "text": "Oak Valley Health Clinic",
+        "labelIds": []
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-028",
+        "category": "PERSON_NAME",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "Manuela Roob",
+        "labelIds": [
+          "test-028-03"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-028",
+        "category": "PERSON_NAME",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "Manuela Roob",
+        "labelIds": [
+          "test-028-06"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-028",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "(916) 555-0113",
+        "labelIds": [
+          "test-028-13"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-029",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "accounts.receivable@cityofriverbend.example",
+        "labelIds": [
+          "test-029-08"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-029",
+        "category": "FINANCIAL_ACCT",
+        "detector": "llm:llm-4",
+        "kind": "Unlabeled",
+        "confidence": 1,
+        "text": "AR-331427",
+        "labelIds": []
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-029",
+        "category": "FINANCIAL_ACCT",
+        "detector": "llm:llm-4",
+        "kind": "Unlabeled",
+        "confidence": 1,
+        "text": "INV-2026-9872",
+        "labelIds": []
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-029",
+        "category": "PHONE",
+        "detector": "rule:phone",
+        "kind": "HardNegative",
+        "confidence": 0.8,
+        "text": "(916) 555-0117",
+        "labelIds": [
+          "test-029-07"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-030",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "kyle.johnson@cityofriverbe nd.example",
+        "labelIds": [
+          "test-030-17"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-030",
+        "category": "EMAIL",
+        "detector": "rule:email",
+        "kind": "HardNegative",
+        "confidence": 0.9,
+        "text": "richard.oconner@cityofriverbend.example",
+        "labelIds": [
+          "test-030-32"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-030",
+        "category": "HOME_ADDRESS",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "5416 Willowbrook Drive, Unit 12, Willow Creek, CA 95894",
+        "labelIds": [
+          "test-030-02"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-030",
+        "category": "PERSON_NAME",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "Kyle Johnson",
+        "labelIds": [
+          "test-030-15"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-030",
+        "category": "PERSON_NAME",
+        "detector": "llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "Kyle Johnson",
+        "labelIds": [
+          "test-030-25"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-030",
+        "category": "PHONE",
+        "detector": "rule:phone+llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "916-555-0118",
+        "labelIds": [
+          "test-030-16"
+        ]
+      },
+      "runs": 3
+    },
+    {
+      "item": {
+        "documentId": "test-030",
+        "category": "PHONE",
+        "detector": "rule:phone+llm:llm-4",
+        "kind": "HardNegative",
+        "confidence": 1,
+        "text": "916-555-0118",
+        "labelIds": [
+          "test-030-31"
+        ]
+      },
+      "runs": 3
+    }
+  ]
+}

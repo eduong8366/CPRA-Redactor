@@ -248,6 +248,17 @@ public sealed class AiDetectionTests(AiApiFactory factory) : IClassFixture<AiApi
     }
 
     [Fact]
+    public async Task Staff_can_see_whether_a_model_or_sample_answers_are_in_use()
+    {
+        using var staff = await factory.CreateStaffClientAsync();
+
+        var status = await staff.GetJsonAsync<AiStatusResponse>("/api/v1/llm/status");
+
+        status.Provider.ShouldBe("Fake");
+        status.Availability.ShouldBe("SampleAnswers");
+    }
+
+    [Fact]
     public async Task Supervisors_see_token_use_against_the_daily_budget()
     {
         using var staff = await factory.CreateStaffClientAsync();

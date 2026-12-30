@@ -38,6 +38,7 @@ import {
 import { ManualRedaction, ManualTextRequest } from './manual-redaction';
 import { PageFraction, PageGeometry, PdfHandle, PdfRenderer } from './pdf-renderer';
 import {
+  aiFailureText,
   applyUpdates,
   categoryStyle,
   insertSuggestions,
@@ -126,6 +127,7 @@ export class DocumentView {
   protected readonly statusSymbols = statusSymbols;
   protected readonly statusMeanings = statusMeanings;
   protected readonly pageList = pageList;
+  protected readonly aiFailureText = aiFailureText;
 
   protected readonly doc = signal<DocumentSummary | null>(null);
   protected readonly loadError = signal<string | null>(null);

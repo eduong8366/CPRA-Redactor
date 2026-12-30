@@ -148,6 +148,8 @@ public sealed record AiDetectionResponse(
     string? AcknowledgedByUserName,
     DateTime? AcknowledgedAtUtc);
 
+public sealed record AiStatusResponse(string Provider, string? Model, string Availability);
+
 public sealed record LlmUsageDayResponse(DateOnly Day, long Tokens, int Calls);
 
 public sealed record LlmUsageResponse(string Provider, string? Model, long DailyTokenBudget, int MaxTokensPerDocument, IReadOnlyList<LlmUsageDayResponse> Recent);

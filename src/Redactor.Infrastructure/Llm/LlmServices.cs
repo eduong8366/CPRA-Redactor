@@ -21,6 +21,12 @@ public static class LlmServices
 
         services.AddScoped<ILlmCache, DbLlmCache>();
         services.AddScoped<ILlmBudget, DbLlmBudget>();
+        services.AddHttpClient(AiStatusProbe.HttpClientName, client =>
+        {
+            client.BaseAddress = settings.Ollama.BaseUrl;
+            client.Timeout = TimeSpan.FromSeconds(3);
+        });
+        services.AddSingleton<IAiStatusProbe, AiStatusProbe>();
 
         switch (settings.Provider)
         {

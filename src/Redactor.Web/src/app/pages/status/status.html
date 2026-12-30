@@ -23,6 +23,22 @@
         </span>
       </td>
     </tr>
+    @if (auth.isAuthenticated()) {
+      <tr>
+        <th scope="row">AI detection</th>
+        <td>
+          <div id="ai-status" role="status" aria-live="polite">
+            <span class="state" [class]="'state state--' + aiRow().state">
+              <span aria-hidden="true" class="state__icon">{{ icons[aiRow().state] }}</span>
+              {{ aiRow().label }}
+            </span>
+            @if (aiRow().detail) {
+              <p class="state__detail">{{ aiRow().detail }}</p>
+            }
+          </div>
+        </td>
+      </tr>
+    }
   </tbody>
 </table>
 

@@ -34,9 +34,14 @@ test('shows AI suggestions next to rule suggestions, saying who found each', asy
 test('confirms the pages AI detection missed with the keyboard, then submits', async ({ page }) => {
   const requestId = await createRequest(page);
   const documentId = await uploadSample(page, requestId, failingAiPdf);
-  await decideAll(page, documentId);
-  await page.goto(`/documents/${documentId}`);
 
+  // Before the first decision, the check can also be run again.
+  await page.goto(`/documents/${documentId}`);
+  await expect(page.getByRole('button', { name: 'Check this document again' })).toBeVisible();
+  await expectNoAxeViolations(page, 'the AI-incomplete banner, before review starts');
+
+  await decideAll(page, documentId);
+  await page.reload();
   const heading = page.locator('#ai-incomplete-heading');
   await expect(heading).toContainText('AI detection incomplete for page 1: review manually');
   await expect(page.getByText('AI detection did not check every page.')).toBeVisible();

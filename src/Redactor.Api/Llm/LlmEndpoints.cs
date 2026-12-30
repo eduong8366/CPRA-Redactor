@@ -23,6 +23,11 @@ internal static class LlmEndpoints
             .WithTags("AI detection")
             .RequireAuthorization(Policies.Supervisor);
 
+        // Whether a document uploaded now would be checked by the AI. Sends no document text.
+        api.MapGet("/llm/status", async (IAiStatusProbe probe, CancellationToken ct) => TypedResults.Ok(await probe.CheckAsync(ct)))
+            .WithTags("AI detection")
+            .RequireAuthorization(Policies.Staff);
+
         return api;
     }
 }

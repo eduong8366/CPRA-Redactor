@@ -110,13 +110,26 @@
                       {{ pageList(a.failedPages) }}: review manually
                     </h3>
                     <p>
-                      The AI detector could not check
-                      {{ a.failedPages.length === 1 ? 'this page' : 'these pages' }} (the model did
-                      not answer, its answer could not be used, or the token budget ran out). The
-                      pattern rules did run on every page. Read
+                      {{ aiFailureText(a) }} The pattern rules did run on every page, but they do
+                      not find names, home addresses or medical details. Read
                       {{ a.failedPages.length === 1 ? 'it' : 'them' }} yourself and add any
                       redactions needed.
                     </p>
+                    @if (d.status === 'ReadyForReview') {
+                      <p id="ai-retry-note">
+                        Or fix the cause and run the check again before you decide any suggestion.
+                        <a routerLink="/status">System status</a> shows whether the AI is available.
+                      </p>
+                      <button
+                        type="button"
+                        class="button button--secondary"
+                        aria-describedby="ai-retry-note"
+                        [attr.aria-disabled]="busy() ? 'true' : null"
+                        (click)="reprocess()"
+                      >
+                        {{ busy() ? 'Queuing…' : 'Check this document again' }}
+                      </button>
+                    }
                     @if (a.needsAcknowledgement) {
                       <p id="ai-confirm-note">
                         The review cannot be submitted until a reviewer confirms reading

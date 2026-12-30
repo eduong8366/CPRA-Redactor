@@ -962,6 +962,7 @@ describe('Document view', () => {
         chunkCount: 2,
         failedChunks: 0,
         failedPages: [],
+        failureReasons: [],
         unlocatableCount: 0,
         unlocatablePages: [],
         inputTokens: 2400,
@@ -1055,6 +1056,26 @@ describe('Document view', () => {
       expect(button('I have read')).toBeUndefined();
       expect(el().textContent).toContain('Confirmed as read by staff@demo.test');
       expect(document.activeElement).toBe(el().querySelector('#ai-incomplete-heading'));
+    });
+
+    it('says why pages were missed and lets the reviewer run the check again', async () => {
+      await openReady(
+        suggestionList([suggestion()], {
+          ai: ai({
+            provider: 'ollama',
+            model: 'qwen3:8b',
+            incomplete: true,
+            needsAcknowledgement: true,
+            failedPages: [1],
+            failureReasons: ['ModelNotFound'],
+          }),
+        }),
+      );
+
+      expect(el().textContent).toContain('Install it with "ollama pull qwen3:8b".');
+      button('Check this document again').click();
+      await fixture.whenStable();
+      expect(http.expectOne('/api/v1/documents/11/reprocess').request.method).toBe('POST');
     });
 
     it('offers no confirmation once review is closed', async () => {

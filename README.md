@@ -4,7 +4,7 @@ A review tool for California Public Records Act (CPRA) responses. Staff upload a
 
 > **The software suggests; a person decides.** Nothing is redacted or released without human approval. Suggestions are not legal advice. This is a portfolio project that uses **synthetic data only**.
 
-**Status:** in development (rules, AI detection with local providers, review, approval and verified export work; Azure and the AI evaluation are next). See the [design and implementation plan](docs/design-plan.md) and the [roadmap](docs/roadmap.md).
+**Status:** in development (rules, AI detection with local providers, review, approval and verified export work; the AI evaluation on a local model is done; a one-command local setup is next). See the [design and implementation plan](docs/design-plan.md) and the [roadmap](docs/roadmap.md).
 
 ## Planned features (v1)
 - Upload of text-based PDFs, with text extraction that keeps word-level page coordinates
@@ -16,7 +16,7 @@ A review tool for California Public Records Act (CPRA) responses. Staff upload a
 - An evaluation harness that measures recall and precision on about 100 labeled synthetic documents, rules-only against rules plus AI
 
 ## Tech stack
-C# / ASP.NET Core (.NET 10) · Entity Framework Core · SQL Server · Angular 22 · Azure OpenAI (behind a swappable interface) · Azure App Service · GitHub Actions · xUnit · Vitest
+C# / ASP.NET Core (.NET 10) · Entity Framework Core · SQL Server · Angular 22 · a local language model through Ollama (behind a swappable interface) · GitHub Actions · xUnit · Vitest
 
 See the [architecture decision records](docs/adr/README.md) for why each piece was chosen.
 
@@ -120,10 +120,10 @@ After extraction, the worker runs pattern rules for Social Security, phone, card
 dotnet run --project tools/Redactor.Eval -- --split dev   # writes docs/eval/rules-only-dev.md and .json
 ```
 
-The rules-only baseline on the `dev` split: in the categories the rules cover, recall 100%, precision 66.8% (the false positives are offices' phone numbers and staff emails, which the labeling guide releases) and no leaked characters; over all categories, recall 40.9%. The full [report](docs/eval/rules-only-dev.md) lists every miss and false positive. The `test` split is held out for S11.
+The rules-only baseline on the `dev` split: in the categories the rules cover, recall 100%, precision 66.8% (the false positives are offices' phone numbers and staff emails, which the labeling guide releases) and no leaked characters; over all categories, recall 40.9%. The full [report](docs/eval/rules-only-dev.md) lists every miss and false positive. The rules plus AI results are [below](#ai-detection).
 
 ### AI detection
-After the rules, an AI detector reads the document in chunks of about 2,000 tokens and suggests what needs context: names of private people, home addresses, medical details, and personal contact details as opposed to an office's. Each chunk is one call at temperature 0 with a strict JSON schema. The reply is validated again in code, and an unusable reply gets one repair call. Every value is located in the chunk it came from; a value that is not in the text is never a suggestion, and the reviewer is told how many there were and on which pages. A value both detectors find is one suggestion ("Found by: Rules and AI"). Replies are cached by chunk, prompt version and model, and a daily token budget and a per-document cap are enforced in code.
+After the rules, an AI detector reads the document in chunks of about 2,000 tokens and suggests what needs context: names of private people, home addresses, medical details, and personal contact details as opposed to an office's. Each chunk is one call at temperature 0 with a strict JSON schema. The reply is validated again in code, and an unusable reply gets one repair call. For each value the model also says whose it is (a private person, the agency, or public), and only private ones become suggestions. Every value is located in the chunk it came from, and code then finds its other occurrences in the document; a value that is not in the text is never a suggestion, and the reviewer is told how many there were and on which pages. A value both detectors find is one suggestion ("Found by: Rules and AI"). Replies are cached by chunk, prompt version and model, and a daily token budget and a per-document cap are enforced in code.
 
 If a chunk fails (the model is down, its reply stays malformed, or the budget runs out), the review screen shows **"AI detection incomplete for pages X–Y: review manually"**. The review cannot be submitted until a reviewer confirms reading those pages. Failures are never silent. See [ADR 0012](docs/adr/0012-ai-detector.md).
 
@@ -133,9 +133,9 @@ Providers (`Llm:Provider`):
 |---|---|
 | `None` | The default outside Development: rules only, as before S10 |
 | `Fake` | The default in Development. Answers from [`data/llm/fake-findings.json`](data/llm/fake-findings.json), the dev split's names, addresses and medical details, so it finds exactly those values and measures nothing about a model. Its chunks of `dev-008.pdf` fail on purpose, which shows the incomplete banner |
-| `Ollama` | A local model, free. Install [Ollama](https://ollama.com), pull a model (for example `ollama pull qwen3:8b`), then run `dotnet run --project src/Redactor.Api --launch-profile http -- --Llm:Provider=Ollama --Llm:Model=qwen3:8b` |
+| `Ollama` | A local model, free. Install [Ollama](https://ollama.com), pull a model (`ollama pull qwen3:8b`, the one evaluated), then run `dotnet run --project src/Redactor.Api --launch-profile http -- --Llm:Provider=Ollama --Llm:Model=qwen3:8b` |
 
-Azure OpenAI comes with S11. Supervisors can see token use against the daily budget at `GET /api/v1/llm/usage`.
+Supervisors can see token use against the daily budget at `GET /api/v1/llm/usage`.
 
 ## Review
 The document page is the review screen. Suggestions are listed in text order as a listbox: Tab reaches it once, the arrow keys, Home and End move, and A, R and U accept, reject or undo while it has focus (buttons do the same). After each decision the screen moves on to the next pending item and announces what is left ("Accepted item 3. 12 of 40 pending."). "Accept all occurrences" accepts the pending repeats of a value and leaves deliberate rejections alone. On the page images, every suggestion is drawn with a pattern and label for its category and an outline style and symbol for its status, never color alone. Selecting in the list, the text or the page selects in the others. Decisions use row versions (409 when someone else changed the suggestion first) and are audited without the values. See [ADR 0009](docs/adr/0009-review-decisions-and-review-screen.md).

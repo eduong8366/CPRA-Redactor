@@ -177,6 +177,7 @@ public sealed class AiDetectionTests(AiApiFactory factory) : IClassFixture<AiApi
         ai.Incomplete.ShouldBeTrue();
         ai.NeedsAcknowledgement.ShouldBeTrue();
         ai.FailedPages.ShouldBe([1, 2]);
+        ai.FailureReasons.ShouldBe(["NoAnswer"]);
         list.Suggestions.ShouldAllBe(s => s.Source == "Rule");
 
         await DecideAllAsync(client, list);
@@ -201,7 +202,7 @@ public sealed class AiDetectionTests(AiApiFactory factory) : IClassFixture<AiApi
         var audit = events.Single(e => e.Action == "document.acknowledge_ai_incomplete");
         audit.DetailsJson.ShouldContain("\"failedPages\":[1,2]");
         events.Single(e => e.Action == "document.detect" && e.DetailsJson.Contains("Llm", StringComparison.Ordinal))
-            .DetailsJson.ShouldContain("\"failedChunks\":1");
+            .DetailsJson.ShouldContain("\"failureReasons\":[\"NoAnswer\"]");
     }
 
     [Fact]
@@ -244,6 +245,17 @@ public sealed class AiDetectionTests(AiApiFactory factory) : IClassFixture<AiApi
         run.CachedChunks.ShouldBe(run.ChunkCount);
         run.InputTokens.ShouldBe(0);
         (await db.LlmCacheEntries.CountAsync()).ShouldBeGreaterThan(0);
+    }
+
+    [Fact]
+    public async Task Staff_can_see_whether_a_model_or_sample_answers_are_in_use()
+    {
+        using var staff = await factory.CreateStaffClientAsync();
+
+        var status = await staff.GetJsonAsync<AiStatusResponse>("/api/v1/llm/status");
+
+        status.Provider.ShouldBe("Fake");
+        status.Availability.ShouldBe("SampleAnswers");
     }
 
     [Fact]

@@ -53,6 +53,10 @@ test.describe('staff', () => {
     await page.goto(`/requests/${requestId}`);
     await expect(page.getByText('dev-010.pdf')).toBeVisible();
     await expectNoAxeViolations(page, 'request with a document');
+
+    await page.goto('/status');
+    await expect(page.locator('#ai-status')).toContainText('Sample answers');
+    await expectNoAxeViolations(page, 'system status, signed in');
   });
 
   test('the review screen has no axe violations in any state', async ({ page }) => {

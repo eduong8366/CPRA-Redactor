@@ -245,7 +245,8 @@ public sealed partial class DocumentJobProcessor(
                 EstimateCost(ai),
                 ai.Unlocatable,
                 ai.FailedPages,
-                ai.UnlocatablePages),
+                ai.UnlocatablePages,
+                ai.FailureReasons),
             ai.StartedAtUtc,
             ai.CompletedAtUtc);
         if (aiRun is not null)
@@ -338,6 +339,7 @@ public sealed partial class DocumentJobProcessor(
                         inputTokens = ai.InputTokens,
                         outputTokens = ai.OutputTokens,
                         failedPages = ai.FailedPages,
+                        failureReasons = ai.FailureReasons.Select(r => r.ToString()),
                     })
                 {
                     ActorRole = AuditActors.System,

@@ -1,5 +1,6 @@
 import { DocumentText, Suggestion } from '../../core/api-types';
 import {
+  aiFailureText,
   applyUpdates,
   categoryStyle,
   findMatches,
@@ -239,6 +240,20 @@ describe('Who found a suggestion and page lists', () => {
     expect(sourceLabel({ source: 'Manual', detectorId: 'manual:text' })).toBe(
       'Added by a reviewer',
     );
+  });
+
+  it('says why the AI missed pages, one sentence per reason', () => {
+    const run = { provider: 'ollama', model: 'qwen3:8b' };
+    expect(aiFailureText({ ...run, failureReasons: ['NoAnswer'] })).toContain(
+      'Ollama may not be running',
+    );
+    expect(aiFailureText({ ...run, provider: 'fake', failureReasons: ['NoAnswer'] })).toBe(
+      'The AI model did not answer.',
+    );
+    expect(aiFailureText({ ...run, failureReasons: ['UnusableReply', 'OverBudget'] })).toBe(
+      'The AI model answered, but its answer could not be used. The token budget for AI detection ran out.',
+    );
+    expect(aiFailureText({ ...run, failureReasons: [] })).toContain('or the token budget ran out');
   });
 
   it('writes pages as runs of consecutive numbers', () => {

@@ -1,4 +1,6 @@
 import {
+  AiDetection,
+  AiFailureReason,
   DocumentText,
   ReviewProgress,
   Suggestion,
@@ -346,4 +348,22 @@ export function pageList(pages: number[]): string {
     i = j + 1;
   }
   return runs.join(', ');
+}
+
+/** Why AI detection missed pages, as sentences that say what to do about it. */
+export function aiFailureText(
+  ai: Pick<AiDetection, 'failureReasons' | 'model' | 'provider'>,
+): string {
+  const sentences: Record<AiFailureReason, string> = {
+    NoAnswer:
+      ai.provider === 'ollama'
+        ? 'The AI model did not answer. Ollama may not be running on the computer that runs this application.'
+        : 'The AI model did not answer.',
+    ModelNotFound: `The AI model ${ai.model} is not installed. Install it with "ollama pull ${ai.model}".`,
+    UnusableReply: 'The AI model answered, but its answer could not be used.',
+    OverBudget: 'The token budget for AI detection ran out.',
+  };
+  return ai.failureReasons.length > 0
+    ? ai.failureReasons.map((r) => sentences[r]).join(' ')
+    : 'The AI model did not answer, its answer could not be used, or the token budget ran out.';
 }

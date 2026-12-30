@@ -137,6 +137,7 @@ public sealed record AiDetectionResponse(
     int ChunkCount,
     int FailedChunks,
     IReadOnlyList<int> FailedPages,
+    IReadOnlyList<string> FailureReasons,
     int UnlocatableCount,
     IReadOnlyList<int> UnlocatablePages,
     int InputTokens,
@@ -146,6 +147,8 @@ public sealed record AiDetectionResponse(
     bool NeedsAcknowledgement,
     string? AcknowledgedByUserName,
     DateTime? AcknowledgedAtUtc);
+
+public sealed record AiStatusResponse(string Provider, string? Model, string Availability);
 
 public sealed record LlmUsageDayResponse(DateOnly Day, long Tokens, int Calls);
 

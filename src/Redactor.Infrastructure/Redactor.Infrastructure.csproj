@@ -5,8 +5,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Azure.Identity" Version="1.21.0" />
-    <PackageReference Include="Azure.Storage.Blobs" Version="12.30.2" />
     <PackageReference Include="itext" Version="9.8.2" />
     <PackageReference Include="itext.bouncy-castle-adapter" Version="9.8.2" />
     <!-- Built for .NET Framework only; it runs on .NET 10 (tests cover it). Images need System.Drawing (Windows). -->

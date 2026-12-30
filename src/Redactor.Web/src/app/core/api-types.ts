@@ -238,6 +238,15 @@ export interface SuggestionList {
   suggestions: Suggestion[];
 }
 
+export type AiFailureReason = 'NoAnswer' | 'ModelNotFound' | 'UnusableReply' | 'OverBudget';
+
+/** Whether a document uploaded now would be checked by the AI. */
+export interface AiStatus {
+  provider: string;
+  model: string | null;
+  availability: 'Off' | 'SampleAnswers' | 'Ready' | 'Unreachable' | 'ModelNotFound';
+}
+
 /** The latest AI detection run on a document. Counts and pages only, never text. */
 export interface AiDetection {
   provider: string;
@@ -248,6 +257,8 @@ export interface AiDetection {
   failedChunks: number;
   /** Pages the AI did not check: a reviewer must read them and confirm. */
   failedPages: number[];
+  /** Why they were not checked; empty for documents processed before reasons were kept. */
+  failureReasons: AiFailureReason[];
   /** Values the model named that are not in the text; they are not suggestions. */
   unlocatableCount: number;
   unlocatablePages: number[];

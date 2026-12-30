@@ -132,6 +132,7 @@ public sealed record AiDetectionDto(
     int ChunkCount,
     int FailedChunks,
     IReadOnlyList<int> FailedPages,
+    IReadOnlyList<AiFailureReason> FailureReasons,
     int UnlocatableCount,
     IReadOnlyList<int> UnlocatablePages,
     int InputTokens,

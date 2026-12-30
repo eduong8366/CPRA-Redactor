@@ -43,6 +43,16 @@ internal sealed class DetectionRunConfiguration : IEntityTypeConfiguration<Detec
         builder.Property(r => r.EstimatedCostUsd).HasPrecision(12, 6);
         builder.Property(r => r.FailedPages).HasConversion(PageList.Converter, PageList.Comparer).HasMaxLength(400).IsUnicode(false);
         builder.Property(r => r.UnlocatablePages).HasConversion(PageList.Converter, PageList.Comparer).HasMaxLength(400).IsUnicode(false);
+        builder.Property(r => r.FailureReasons)
+            .HasConversion(
+                v => string.Join(',', v),
+                v => v.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(Enum.Parse<AiFailureReason>).ToList(),
+                new ValueComparer<IReadOnlyList<AiFailureReason>>(
+                    (a, b) => a!.SequenceEqual(b!),
+                    v => v.Aggregate(0, HashCode.Combine),
+                    v => v.ToList()))
+            .HasMaxLength(100)
+            .IsUnicode(false);
         builder.Ignore(r => r.Incomplete);
         builder.HasIndex(r => r.DocumentId);
 

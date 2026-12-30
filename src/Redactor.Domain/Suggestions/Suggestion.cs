@@ -60,6 +60,9 @@ public sealed class DetectionRun
     /// <summary>The pages of chunks with unlocatable findings.</summary>
     public IReadOnlyList<int> UnlocatablePages { get; private set; } = [];
 
+    /// <summary>Why the failed chunks failed. Empty when none did, and on runs stored before reasons were kept.</summary>
+    public IReadOnlyList<AiFailureReason> FailureReasons { get; private set; } = [];
+
     public bool Incomplete => FailedChunks > 0;
 
     public static DetectionRun CompletedLlm(
@@ -94,6 +97,7 @@ public sealed class DetectionRun
             UnlocatableCount = statistics.UnlocatableCount,
             FailedPages = statistics.FailedPages.Distinct().Order().ToList(),
             UnlocatablePages = statistics.UnlocatablePages.Distinct().Order().ToList(),
+            FailureReasons = statistics.FailureReasons.Distinct().Order().ToList(),
             StartedAtUtc = startedAtUtc,
             CompletedAtUtc = completedAtUtc,
         };
@@ -128,7 +132,24 @@ public sealed record LlmRunStatistics(
     decimal? EstimatedCostUsd,
     int UnlocatableCount,
     IReadOnlyList<int> FailedPages,
-    IReadOnlyList<int> UnlocatablePages);
+    IReadOnlyList<int> UnlocatablePages,
+    IReadOnlyList<AiFailureReason> FailureReasons);
+
+/// <summary>Why AI detection could not check some pages, so the reviewer is told what to fix.</summary>
+public enum AiFailureReason
+{
+    /// <summary>The model service could not be reached, timed out or kept returning errors.</summary>
+    NoAnswer = 0,
+
+    /// <summary>The model service is running but does not have the configured model.</summary>
+    ModelNotFound = 1,
+
+    /// <summary>The model answered, but not in the required form, even after one repair.</summary>
+    UnusableReply = 2,
+
+    /// <summary>The daily token budget or the document's token cap would have been exceeded.</summary>
+    OverBudget = 3,
+}
 
 public enum SuggestionSource
 {

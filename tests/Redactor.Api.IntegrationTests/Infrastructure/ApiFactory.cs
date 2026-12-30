@@ -73,7 +73,6 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("DemoUsers:StaffPassword", StaffPassword);
         builder.UseSetting("DemoUsers:SupervisorPassword", SupervisorPassword);
         builder.UseSetting("Auth:LoginAttemptsPerMinute", "100000");
-        builder.UseSetting("Storage:Provider", "FileSystem");
         builder.UseSetting("Storage:Root", StorageRoot);
         builder.UseSetting("Documents:MaxFileBytes", MaxFileBytes.ToString(System.Globalization.CultureInfo.InvariantCulture));
         builder.UseSetting("Processing:WorkerEnabled", WorkerEnabled ? "true" : "false");

@@ -1,5 +1,3 @@
-using Azure.Identity;
-using Azure.Storage.Blobs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -37,8 +35,8 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException(
                 $"Connection string '{ConnectionStringName}' is not configured. See README: Run locally.");
 
-        // No EnableRetryOnFailure yet: it requires wrapping the explicit transactions used by the audit log
-        // in an execution strategy. Revisit for Azure SQL in S12.
+        // No EnableRetryOnFailure: it requires wrapping the explicit transactions used by the audit log
+        // in an execution strategy, and a local SQL Server has no transient network errors to retry.
         services.AddDbContext<RedactorDbContext>(options => options.UseSqlServer(connectionString));
 
         var timeZoneId = configuration["Agency:TimeZone"] ?? "America/Los_Angeles";
@@ -71,7 +69,9 @@ public static class DependencyInjection
         services.Configure<DocumentOptions>(configuration.GetSection(DocumentOptions.SectionName));
         services.Configure<ProcessingOptions>(configuration.GetSection(ProcessingOptions.SectionName));
 
-        services.AddSingleton<IDocumentStore>(_ => CreateDocumentStore(configuration.GetSection("Storage")));
+        // Relative to the working folder, which is the API project's folder under dotnet run.
+        var storageRoot = configuration["Storage:Root"] ?? Path.Combine(".storage", "documents");
+        services.AddSingleton<IDocumentStore>(_ => new FileSystemDocumentStore(storageRoot));
         services.AddSingleton<IPdfExtractor, PdfPigExtractor>();
         services.AddSingleton<JobSignal>();
 
@@ -79,29 +79,5 @@ public static class DependencyInjection
         services.AddScoped<IDocumentService>(sp => sp.GetRequiredService<DocumentService>());
         services.AddScoped<DocumentJobProcessor>();
         services.AddHostedService<DocumentProcessingWorker>();
-    }
-
-    /// <summary>
-    /// <c>Storage:Provider</c> is <c>FileSystem</c> (default; <c>Storage:Root</c>, relative to the working folder)
-    /// or <c>Blob</c> (<c>Storage:BlobServiceUri</c> and <c>Storage:Container</c>, signed in with a managed identity).
-    /// </summary>
-    private static IDocumentStore CreateDocumentStore(IConfigurationSection storage)
-    {
-        var provider = storage["Provider"] ?? "FileSystem";
-        if (provider.Equals("Blob", StringComparison.OrdinalIgnoreCase))
-        {
-            var serviceUri = storage["BlobServiceUri"]
-                ?? throw new InvalidOperationException("Storage:BlobServiceUri is required when Storage:Provider is Blob.");
-            var container = new BlobServiceClient(new Uri(serviceUri), new DefaultAzureCredential())
-                .GetBlobContainerClient(storage["Container"] ?? "documents");
-            return new BlobDocumentStore(container);
-        }
-
-        if (provider.Equals("FileSystem", StringComparison.OrdinalIgnoreCase))
-        {
-            return new FileSystemDocumentStore(Path.GetFullPath(storage["Root"] ?? Path.Combine(".storage", "documents")));
-        }
-
-        throw new InvalidOperationException($"Unknown Storage:Provider {provider}. Use FileSystem or Blob.");
     }
 }

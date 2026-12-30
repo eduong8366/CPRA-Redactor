@@ -44,7 +44,7 @@ S9 finishes the rules-only product. A reviewer hands a finished review to a supe
 PdfPig reports a rotated page's letters in display space. ADR 0006 says boxes are in user space before rotation, and pdf.js and iText both use that space. The extractor now turns letter boxes and page sizes back (`PdfPigGeometry`), so the ADR holds for rotated pages too. The synthetic dataset has none, so its offsets and boxes did not change. The verifier reads PdfPig output the same way. Tests redact pages rotated by 90, 180 and 270 degrees.
 
 ### Retention
-The hourly purge also deletes exports and their files. Approvals and exports cascade with the document, and their files are deleted after the rows. The Blob lifecycle rule remains the backstop.
+The hourly purge also deletes exports and their files. Approvals and exports cascade with the document, and their files are deleted after the rows. A file that cannot be deleted is logged; there is no second cleanup.
 
 ## Consequences
 - **pdfSweep for .NET ships for .NET Framework only** (`itext.pdfsweep` 5.0.8, net461). It runs on .NET 10, and the whole PDF test suite exercises it, but the package reference has to suppress NU1701. Image clearing uses System.Drawing, which .NET supports on Windows only. Elsewhere, a box over an image fails the export with a clear message, and nothing leaks. Text and vector redaction work everywhere. CI (Ubuntu) runs the refusal test, and Windows runs the image test. S12 must either host on Windows App Service or accept that limit. An agency would buy the commercial pdfSweep or plug in another `IPdfRedactor` anyway (ADR 0002).

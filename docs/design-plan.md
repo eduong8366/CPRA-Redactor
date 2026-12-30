@@ -67,7 +67,7 @@ The project's central measurement compares rules-only detection against rules pl
   data/synthetic/{dev,test}/    # generated PDFs + labels (committed, small)
   docs/  design-plan.md  roadmap.md  design.md  db-diagram.md (Mermaid ER)  api.md
          user-guide.md  privacy.md  accessibility.md  labeling-guide.md  adr/  eval/
-  scripts/  local setup (S12)
+  scripts/  setup.ps1 (one-command local setup)
   .github/workflows/  ci.yml  eval.yml (manual dispatch)
 ```
 
@@ -193,7 +193,7 @@ Each milestone ends with a working demo and an update to [roadmap.md](roadmap.md
 *Demo:* create requests on tricky dates and see the computed deadlines and extension.
 
 ### Phase B: Document pipeline and rules baseline
-**S4 – Upload and extraction.** Upload validation; `IDocumentStore` (filesystem in development, Blob in production); job queue worker; PdfPig extraction into the canonical text and word/letter model; persistence; an accessible text view in the UI; pdf.js page rendering.
+**S4 – Upload and extraction.** Upload validation; `IDocumentStore` (files on disk); job queue worker; PdfPig extraction into the canonical text and word/letter model; persistence; an accessible text view in the UI; pdf.js page rendering.
 *Demo:* upload a PDF and see its pages and extracted text; a scanned PDF is rejected with a clear message.
 
 **S5 – Synthetic dataset.** `tools/Redactor.SyntheticData` with about 10 templates: incident report, code-enforcement complaint, email thread, HR memo, permit application, 311 complaint, meeting minutes, medical-accommodation letter, invoice and multi-page case file.
@@ -262,10 +262,11 @@ Each milestone ends with a working demo and an update to [roadmap.md](roadmap.md
 *Demo:* `docs/eval/comparison.md` with per-category tables and a chart.
 
 ### Phase E: Ship v1
-**S12 – Run it locally and show it.** *(Changed on 2026-12-29: Azure deployment dropped, because no free tier can run Ollama at no cost.)*
+**S12 – Run it locally and show it.** *(Done; see ADR 0014. Changed on 2026-12-29: Azure deployment dropped, because no free tier can run Ollama at no cost.)*
 - A one-command local setup (a PowerShell script in `scripts/`): check the prerequisites (.NET 10, Node, SQL Server LocalDB or Express, Ollama), apply the migrations, build the SPA into the API, and seed demo accounts and a few synthetic sample documents.
 - Ollama setup steps naming the model and tag used in S11. Check what the app shows when Ollama is not running, and make that message clear (the rules still run).
 - Hardening that still applies locally: a Content-Security-Policy (with `worker-src 'self'` for the pdf.js worker), the upload caps and the demo banner ("Synthetic data only. Not legal advice.").
+- Store why the AI missed pages and show it on the review screen, with the AI's availability on the status page.
 - State in the README that image redaction needs Windows (pdfSweep uses System.Drawing).
 - Record a short demo video and a GIF of a keyboard-only review for the README.
 
@@ -379,7 +380,7 @@ Each milestone ends with a working demo and an update to [roadmap.md](roadmap.md
 - [ ] Accessibility section: WCAG 2.1 AA target, axe-in-CI badge, manual NVDA results, keyboard shortcut table
 - [ ] Privacy and responsible-AI section: human in the loop, no legal advice, synthetic data, a local model (no prompts leave the machine), alignment with the City AI policy
 - [ ] Evaluation-log excerpt in the form "missed X → changed Y → recall +Z points"
-- [ ] CI badges (build, tests, evaluation regression) and a live demo link with demo credentials
+- [ ] CI badges (build, tests, evaluation regression) and a one-command local setup (S12)
 - [ ] ADR index
 - [ ] License note (AGPL and why) and a "Not legal advice" disclaimer
 

@@ -4,9 +4,13 @@ A review tool for California Public Records Act (CPRA) responses. Staff upload a
 
 > **The software suggests; a person decides.** Nothing is redacted or released without human approval. Suggestions are not legal advice. This is a portfolio project that uses **synthetic data only**.
 
-**Status:** in development (rules, AI detection with local providers, review, approval and verified export work; the AI evaluation on a local model is done; a one-command local setup is next). See the [design and implementation plan](docs/design-plan.md) and the [roadmap](docs/roadmap.md).
+**Status:** in development (rules, AI detection with local providers, review, approval and verified export work; the AI evaluation on a local model is done; it runs locally with one command). See the [design and implementation plan](docs/design-plan.md) and the [roadmap](docs/roadmap.md).
 
-## Planned features (v1)
+![Reviewing a police incident report with the keyboard only. Each key press accepts or rejects a suggestion, the marks on the page change, and the caption shows what a screen reader is told.](docs/media/keyboard-review.gif)
+
+**[Watch the demo (72 seconds, no sound)](docs/media/demo.webm)**: upload, review, approval by a supervisor, a verified export, and the exported file opened again to show that the text is gone. Both recordings use the local model and a synthetic document.
+
+## Features (v1)
 - Upload of text-based PDFs, with text extraction that keeps word-level page coordinates
 - Two-layer detection: deterministic rules (SSNs, phone numbers, email addresses, …) plus a language model for context-dependent items (names, home addresses, medical mentions)
 - Keyboard-accessible review screen targeting WCAG 2.1 AA
@@ -21,24 +25,24 @@ C# / ASP.NET Core (.NET 10) · Entity Framework Core · SQL Server · Angular 22
 See the [architecture decision records](docs/adr/README.md) for why each piece was chosen.
 
 ## Run locally
-Prerequisites: .NET 10 SDK, Node 24 LTS, and SQL Server. On Windows, SQL Server Express LocalDB (installed with Visual Studio) works with no setup; elsewhere, set `ConnectionStrings:Redactor` to any SQL Server 2022 or later.
+On Windows, with these installed:
 
-```bash
-# Choose passwords for the two demo accounts (stored in user-secrets, outside the repository).
-# Identity requires at least 12 characters with upper case, lower case, a digit and a symbol.
-dotnet user-secrets set "DemoUsers:StaffPassword" "<choose one>" --project src/Redactor.Api
-dotnet user-secrets set "DemoUsers:SupervisorPassword" "<choose one>" --project src/Redactor.Api
+| Needed | Install |
+|---|---|
+| .NET 10 SDK | `winget install Microsoft.DotNet.SDK.10` |
+| Node.js 24 LTS (24.15 or later) or 26 | `winget install OpenJS.NodeJS.LTS` |
+| SQL Server LocalDB | Comes with Visual Studio, or [install it alone](https://learn.microsoft.com/sql/database-engine/configure-windows/sql-server-express-localdb) |
+| Ollama, for AI detection (optional) | `winget install Ollama.Ollama`, then `ollama pull qwen3:8b` (about 5 GB) |
 
-# Build the Angular app into the API's wwwroot
-cd src/Redactor.Web
-npm ci
-npm run build
+One command from the repository's folder does the rest:
 
-# Run the API (it also serves the UI). In Development it applies migrations and seeds the demo users.
-cd ../..
-dotnet run --project src/Redactor.Api --launch-profile http
-# open http://localhost:5288
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 ```
+
+It checks the list above, builds, creates the database, chooses passwords for the two demo accounts, uploads four synthetic documents and opens http://localhost:5288. The passwords are shown at the end. Press Ctrl+C to stop, and run the same command to start again; your data and passwords are kept.
+
+Without Ollama, the pattern rules still run and the script says so. Names, home addresses and medical details are then not suggested. `-Ai Fake` shows the AI screens without a model, using prepared answers that fit only the sample documents. `Get-Help scripts\setup.ps1 -Detailed` lists every option.
 
 Demo accounts:
 
@@ -47,9 +51,31 @@ Demo accounts:
 | `staff@demo.test` | Staff | Create and edit records requests, see deadlines and preview them, upload PDFs, review suggestions, submit a review for approval and download an approved export |
 | `supervisor@demo.test` | Supervisor | Everything Staff can, plus approve or return a review, export the redacted PDF, extend a deadline, change the holiday calendar, delete documents, and view the audit log and verify its hash chain |
 
+### Without the script
+On other systems, or to run the parts yourself, set `ConnectionStrings:Redactor` to a SQL Server 2022 or later (LocalDB is the default) and run:
+
+```bash
+# Passwords for the demo accounts: at least 12 characters with upper case, lower case, a digit and a symbol.
+dotnet user-secrets set "DemoUsers:StaffPassword" "<choose one>" --project src/Redactor.Api
+dotnet user-secrets set "DemoUsers:SupervisorPassword" "<choose one>" --project src/Redactor.Api
+
+# Build the Angular app into the API's wwwroot.
+cd src/Redactor.Web
+npm ci
+npm run build
+
+# Run the API, which also serves the UI. In Development it applies migrations and creates the demo accounts.
+cd ../..
+dotnet run --project src/Redactor.Api --launch-profile http
+```
+
+Started this way, the AI detector is the Fake provider; see [AI detection](#ai-detection) for Ollama.
+
+**Redacting images needs Windows.** The redaction engine clears image pixels with System.Drawing, which .NET supports only there. On other systems text is redacted as usual, but a box over an image fails the export instead of leaving the picture in the file.
+
 For front-end development with live reload, run the API as above and start `npm start` in `src/Redactor.Web`, then open http://localhost:4200 (API calls are proxied).
 
-Uploaded files and exports are stored under `src/Redactor.Api/.storage/documents` (gitignored). Set `Storage:Provider` to `Blob` with `Storage:BlobServiceUri` to use Azure Blob Storage with a managed identity instead.
+Uploaded files and exports are stored under `src/Redactor.Api/.storage/documents` (gitignored).
 
 To change the schema: `dotnet tool restore`, then
 `dotnet ef migrations add <Name> --project src/Redactor.Infrastructure --startup-project src/Redactor.Api --output-dir Persistence/Migrations`.
@@ -59,6 +85,9 @@ Sign-ins, failed sign-ins and every change are written to `AuditEvents` in the s
 - each row stores a SHA-256 hash over its content and the previous row's hash, and `GET /api/v1/audit/verify-chain` recomputes the whole chain;
 - a trigger rejects `UPDATE` and `DELETE` on the table;
 - [`grant-app-permissions.sql`](src/Redactor.Infrastructure/Persistence/Sql/grant-app-permissions.sql) gives the application's database user `INSERT` and `SELECT` only on that table, and no rights to alter it or disable the trigger.
+
+## Browser security
+Every response carries a Content-Security-Policy that allows scripts, the pdf.js worker and connections only from the application itself, and blocks framing. Text from an uploaded document could not run as a script even if it were ever rendered as HTML. See [ADR 0014](docs/adr/0014-local-setup-and-browser-hardening.md).
 
 ## Tests
 ```bash
@@ -125,7 +154,7 @@ The rules-only baseline on the `dev` split: in the categories the rules cover, r
 ### AI detection
 After the rules, an AI detector reads the document in chunks of about 2,000 tokens and suggests what needs context: names of private people, home addresses, medical details, and personal contact details as opposed to an office's. Each chunk is one call at temperature 0 with a strict JSON schema. The reply is validated again in code, and an unusable reply gets one repair call. For each value the model also says whose it is (a private person, the agency, or public), and only private ones become suggestions. Every value is located in the chunk it came from, and code then finds its other occurrences in the document; a value that is not in the text is never a suggestion, and the reviewer is told how many there were and on which pages. A value both detectors find is one suggestion ("Found by: Rules and AI"). Replies are cached by chunk, prompt version and model, and a daily token budget and a per-document cap are enforced in code.
 
-If a chunk fails (the model is down, its reply stays malformed, or the budget runs out), the review screen shows **"AI detection incomplete for pages X–Y: review manually"**. The review cannot be submitted until a reviewer confirms reading those pages. Failures are never silent. See [ADR 0012](docs/adr/0012-ai-detector.md).
+If a chunk fails (the model is down, its reply stays malformed, or the budget runs out), the review screen shows **"AI detection incomplete for pages X–Y: review manually"**. The review cannot be submitted until a reviewer confirms reading those pages. The banner says why: Ollama not running, the model not installed, an unusable reply, or no token budget left. Until the first decision, the document can be checked again once that is fixed. **System status** shows whether the AI is available now. Failures are never silent. See [ADR 0012](docs/adr/0012-ai-detector.md).
 
 **Measured** on 30 held-out synthetic documents with a local open model (`qwen3:8b`), mean of three runs:
 
@@ -169,4 +198,4 @@ When every suggestion is decided, the reviewer submits the review. A supervisor 
 3. Nine checks run on the result. Two extractors (PdfPig and iText) and a raw-byte scan must not find any redacted value. No character may remain under a box, and no hidden structure may survive. The file must have one revision, every box must be drawn, and text away from the boxes must be kept.
 4. The file is stored and offered for download **only if every check passes**. A failed export keeps its report, which names the failed checks and the suggestions involved, never the values.
 
-Each download is audited. Returning a document withdraws its export. Exports are deleted with their document after 7 days. The leak test runs the same checks on all 100 synthetic documents with every sensitive item redacted. See [ADR 0011](docs/adr/0011-approval-workflow-and-verified-export.md). Redacting an image needs a Windows host (System.Drawing). Elsewhere, a box over an image fails the export instead of leaving the pixels.
+Each download is audited. Returning a document withdraws its export. Exports are deleted with their document after 7 days. The leak test runs the same checks on all 100 synthetic documents with every sensitive item redacted. See [ADR 0011](docs/adr/0011-approval-workflow-and-verified-export.md). Redacting an image needs Windows; see [Run locally](#without-the-script).

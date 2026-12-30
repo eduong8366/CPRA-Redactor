@@ -8,6 +8,8 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.66.1"
+    "@playwright/test": "1.66.1",
+    "gifenc": "1.0.3",
+    "pngjs": "7.0.0"
   }
 }

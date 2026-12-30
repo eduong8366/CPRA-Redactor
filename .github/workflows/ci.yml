@@ -131,7 +131,7 @@ jobs:
 
       - name: Check formatting of the tests
         working-directory: src/Redactor.Web
-        run: npx prettier --check "../../tests/Redactor.Web.E2E/*.ts" "../../tests/Redactor.Web.E2E/tests/*.ts"
+        run: npx prettier --check "../../tests/Redactor.Web.E2E/*.ts" "../../tests/Redactor.Web.E2E/tests/*.ts" "../../tests/Redactor.Web.E2E/demo/*.mjs"
 
       - name: Run Playwright and axe
         working-directory: tests/Redactor.Web.E2E
@@ -147,6 +147,31 @@ jobs:
           path: |
             tests/Redactor.Web.E2E/playwright-report
             tests/Redactor.Web.E2E/test-results
+
+  local-setup:
+    name: One-command setup (Windows, LocalDB)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      # What the README tells a new user to run, in Windows PowerShell 5.1. There is no Ollama here, so the
+      # script must fall back to the rules. The second run must keep what the first one made.
+      - name: Set up and start from a fresh clone
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1 -SetupOnly
+
+      - name: Run it again
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1 -SetupOnly
 
   secrets-scan:
     name: Secret scan

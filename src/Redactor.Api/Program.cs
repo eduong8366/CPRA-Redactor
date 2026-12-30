@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
 using Redactor.Api.Audit;
 using Redactor.Api.Auth;
+using Redactor.Api.Common;
 using Redactor.Api.Deadlines;
 using Redactor.Api.Documents;
 using Redactor.Api.Llm;
@@ -95,6 +96,7 @@ if (app.Configuration.GetValue("Database:InitializeOnStartup", false))
         .InitializeAsync(migrate: app.Configuration.GetValue("Database:MigrateOnStartup", false));
 }
 
+app.UseSecurityHeaders();
 app.UseExceptionHandler(new ExceptionHandlerOptions
 {
     // Minimal APIs throw BadHttpRequestException for unbindable input in Development; answer 400 as in Production.

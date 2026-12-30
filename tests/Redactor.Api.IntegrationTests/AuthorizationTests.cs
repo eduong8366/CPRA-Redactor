@@ -30,6 +30,8 @@ public sealed class AuthorizationTests(ApiFactory factory)
         { "POST", "/api/v1/documents/1/exports" },
         { "GET", "/api/v1/exports/1" },
         { "GET", "/api/v1/exports/1/file" },
+        { "GET", "/api/v1/llm/status" },
+        { "GET", "/api/v1/llm/usage" },
         { "POST", "/api/v1/auth/logout" },
     };
 

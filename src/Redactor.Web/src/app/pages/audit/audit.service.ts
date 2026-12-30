@@ -36,12 +36,33 @@ export class AuditService {
   }
 }
 
+/** One entry per name in AuditActions.cs; a backend test checks that none is missing. */
 const actionLabels: Record<string, string> = {
   'auth.login': 'Signed in',
   'auth.login_failed': 'Sign-in failed',
   'auth.logout': 'Signed out',
   'request.create': 'Created request',
   'request.update': 'Updated request',
+  'request.extend': 'Extended deadline',
+  'holiday.add': 'Added holiday',
+  'holiday.remove': 'Removed holiday',
+  'document.upload': 'Uploaded document',
+  'document.extract': 'Extracted text',
+  'document.detect': 'Checked for private information',
+  'document.process_failed': 'Processing failed',
+  'document.reprocess': 'Queued document again',
+  'document.delete': 'Deleted document',
+  'document.purge': 'Deleted expired document',
+  'document.acknowledge_ai_incomplete': 'Confirmed reading pages the AI missed',
+  'document.submit': 'Submitted for approval',
+  'document.approve': 'Approved review',
+  'document.return': 'Returned for more review',
+  'suggestion.decide': 'Decided suggestion',
+  'suggestion.accept_all': 'Accepted all occurrences',
+  'suggestion.add_manual': 'Added redaction',
+  'suggestion.remove_manual': 'Removed redaction',
+  'export.create': 'Exported document',
+  'export.download': 'Downloaded export',
 };
 
 export function actionLabel(action: string): string {

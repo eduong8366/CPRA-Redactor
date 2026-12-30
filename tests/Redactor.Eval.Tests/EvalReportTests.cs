@@ -31,15 +31,24 @@ public sealed class EvalReportTests
     }
 
     [Fact]
-    public void The_test_split_is_refused_without_the_explicit_flag()
+    public async Task The_test_split_is_refused_without_the_explicit_flag()
     {
-        Program.Main(["--split", "test"]).ShouldBe(2);
+        (await Program.Main(["--split", "test"])).ShouldBe(2);
+        (await Program.Main(["--mode", "rules+llm", "--model", "m", "--split", "test"])).ShouldBe(2);
     }
 
     [Fact]
-    public void Unknown_options_are_refused()
+    public async Task Unknown_options_are_refused()
     {
-        Program.Main(["--split"]).ShouldBe(2);
-        Program.Main(["--splt", "dev"]).ShouldBe(2);
+        (await Program.Main(["--split"])).ShouldBe(2);
+        (await Program.Main(["--splt", "dev"])).ShouldBe(2);
+        (await Program.Main(["--mode", "llm"])).ShouldBe(2);
+        (await Program.Main(["--runs", "3"])).ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task The_fake_provider_never_produces_evaluation_numbers()
+    {
+        (await Program.Main(["--mode", "rules+llm", "--provider", "fake", "--model", "m"])).ShouldBe(2);
     }
 }

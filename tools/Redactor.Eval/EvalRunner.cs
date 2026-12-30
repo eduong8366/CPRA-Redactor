@@ -10,26 +10,42 @@ internal static class EvalRunner
 {
     public const string RulesOnly = "rules-only";
 
+    /// <summary>A document of the split, extracted once, with the rules' detections.</summary>
+    internal sealed record Prepared(string Id, RuleInput Input, IReadOnlyList<GoldLabel> Labels, IReadOnlyList<DetectedSpan> RuleDetections);
+
+    public static IReadOnlyList<Prepared> Prepare(Dataset dataset, string split)
+    {
+        var extractor = new PdfPigExtractor();
+        var labels = dataset.Labels(split).ToLookup(l => l.DocumentId, StringComparer.Ordinal);
+        return dataset.Manifest.Documents
+            .Where(d => d.Split == split)
+            .OrderBy(d => d.Id, StringComparer.Ordinal)
+            .Select(doc =>
+            {
+                var input = new RuleInput(extractor.Extract(File.ReadAllBytes(dataset.PdfPath(doc))));
+                return new Prepared(doc.Id, input, labels[doc.Id].ToList(), RuleEngine.Detect(input));
+            })
+            .ToList();
+    }
+
     public static EvalReport Run(Dataset dataset, string split, string name, string repositoryRoot)
     {
         var clock = Stopwatch.StartNew();
-        var extractor = new PdfPigExtractor();
-        var labels = dataset.Labels(split).ToLookup(l => l.DocumentId, StringComparer.Ordinal);
-        var documents = new List<ScoredDocument>();
-        var pages = 0;
+        var documents = Prepare(dataset, split);
+        return EvalReport.Build(Info(dataset, split, name, RulesOnly, repositoryRoot, clock), Pages(documents), Score(documents, d => d.RuleDetections));
+    }
 
-        foreach (var doc in dataset.Manifest.Documents.Where(d => d.Split == split).OrderBy(d => d.Id, StringComparer.Ordinal))
-        {
-            var text = extractor.Extract(File.ReadAllBytes(dataset.PdfPath(doc)));
-            pages += text.Pages.Count;
-            documents.Add(new ScoredDocument(doc.Id, text.Text, labels[doc.Id].ToList(), RuleEngine.Detect(text)));
-        }
+    public static int Pages(IReadOnlyList<Prepared> documents) => documents.Sum(d => d.Input.Layout.Text.Pages.Count);
 
-        var card = Scorer.Score(documents);
+    public static Scorecard Score(IReadOnlyList<Prepared> documents, Func<Prepared, IReadOnlyList<DetectedSpan>> detections) =>
+        Scorer.Score(documents.Select(d => new ScoredDocument(d.Id, d.Input.Layout.Text.Text, d.Labels, detections(d))));
+
+    public static RunInfo Info(Dataset dataset, string split, string name, string mode, string repositoryRoot, Stopwatch clock)
+    {
         var (commit, dirty) = Git.Head(repositoryRoot);
-        var run = new RunInfo(
+        return new RunInfo(
             name,
-            RulesOnly,
+            mode,
             DateTime.UtcNow,
             commit,
             dirty,
@@ -38,8 +54,6 @@ internal static class EvalRunner
             dataset.Manifest.Extractor,
             RuleEngine.Version,
             Math.Round(clock.Elapsed.TotalSeconds, 1));
-
-        return EvalReport.Build(run, pages, card);
     }
 }
 

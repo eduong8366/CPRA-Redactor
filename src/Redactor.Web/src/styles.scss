@@ -331,6 +331,11 @@ h3 {
     background: var(--color-row-alt);
   }
 
+  // A request number is one word: it should not break at its hyphens.
+  tbody th {
+    white-space: nowrap;
+  }
+
   &[aria-busy='true'] {
     opacity: 0.6;
   }

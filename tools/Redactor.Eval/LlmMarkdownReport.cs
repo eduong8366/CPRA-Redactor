@@ -29,7 +29,7 @@ internal static class LlmMarkdownReport
         md.AppendLine();
         md.AppendLine(r.Split == "dev"
             ? "The rules and the prompt were developed while looking at this split, so these numbers are optimistic. The held-out `test` split is the fair measure."
-            : "This split was held out: neither the rules nor the prompt was changed after looking at it.");
+            : "This split was held out: neither the rules nor the prompt was changed after looking at it. It comes from the same templates as `dev`, with other values, so it says little about new kinds of document.");
         md.AppendLine();
         md.AppendLine("Cells with a range show the mean over the runs, then the lowest and highest run in parentheses. A single value means every run gave the same result.");
         md.AppendLine();

@@ -361,7 +361,7 @@ Each milestone ends with a working demo and an update to [roadmap.md](roadmap.md
 | PdfPig reading order wrong on multi-column or table layouts, so offsets are wrong | Templates include tables; label-alignment validation in S5 catches it early; fall back to PdfPig's alternative word extractors or page segmenters |
 | LLM span-mapping failures (paraphrased spans, duplicates) | `context_before`, fuzzy matching, and the unlocatable metric tracked in the evaluation |
 | LLM nondeterminism makes metrics noisy | Temperature 0, 3 runs, report the range, and keep the held-out test set untouched until the end |
-| Prompts overfit to the synthetic templates | Held-out split; test-set templates use different phrasing |
+| Prompts overfit to the synthetic templates | Held-out split, run once. Both splits come from the same templates and phrases, so the test result says little about new kinds of document; the reports say so |
 | A local 8B model is weaker than a hosted one, so AI recall is lower | Report the numbers as a local open model's; the provider interface lets a hosted model be compared later if spending is approved |
 | No live demo URL | A one-command local setup, plus screenshots, a GIF and a demo video in the README |
 | CPRA rule change (AB 1821) | Effective-dated rules; verified in S3 |

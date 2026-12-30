@@ -64,7 +64,7 @@ public sealed class AiApiFactory : ApiFactory
 
             if (chunk.Contains(HallucinateMarker, StringComparison.Ordinal))
             {
-                const string Reply = """{"findings": [{"category": "PERSON_NAME", "text": "Jordan Mitchell", "context_before": null, "reason": "A resident.", "confidence": 0.9}]}""";
+                const string Reply = """{"findings": [{"category": "PERSON_NAME", "text": "Jordan Mitchell", "context_before": null, "whose": "private", "reason": "A resident.", "confidence": 0.9}]}""";
                 return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, Reply)));
             }
 

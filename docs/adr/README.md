@@ -16,3 +16,4 @@ Each record captures one significant decision: the context, the choice and its c
 | [0010](0010-manual-redactions-and-accessibility-testing.md) | Manual redactions, configurable shortcuts and accessibility testing | Accepted |
 | [0011](0011-approval-workflow-and-verified-export.md) | Approval workflow and verified true-redaction export | Accepted |
 | [0012](0012-ai-detector.md) | The AI detector: chunking, validation, cost controls and the incomplete-review guard | Accepted |
+| [0013](0013-ai-evaluation-and-tuning.md) | Evaluating the AI detector on a local model, and what it changed | Accepted |

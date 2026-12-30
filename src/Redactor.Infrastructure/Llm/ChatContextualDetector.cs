@@ -108,7 +108,7 @@ public sealed partial class ChatContextualDetector(
             LogChunk(logger, request.DocumentId, chunk.Index + 1, chunks.Count, outcome.Status, outcome.Cached, outcome.Repaired, outcome.InputTokens, outcome.OutputTokens, outcome.Findings, outcome.Unlocatable, outcome.Error, timer.ElapsedMilliseconds);
         }
 
-        return new ContextualDetectionResult(provider, model, ContextualPrompt.Version, SpanMerger.Merge(spans), outcomes, started, clock.UtcNow);
+        return new ContextualDetectionResult(provider, model, ContextualPrompt.Version, SpanMerger.Merge(RepeatFinder.WithRepeats(request.Body, spans)), outcomes, started, clock.UtcNow);
     }
 
     /// <summary>The cache key: the same text, prompt, provider and model give the same reply at temperature 0.</summary>

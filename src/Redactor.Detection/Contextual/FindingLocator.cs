@@ -27,7 +27,7 @@ public static partial class FindingLocator
         var spans = new List<DetectedSpan>();
         var unlocatable = 0;
         var fuzzy = 0;
-        foreach (var finding in findings)
+        foreach (var finding in findings.Where(f => f.Whose == ContextualPrompt.WhosePrivate && f.Confidence >= ContextualPrompt.MinConfidence))
         {
             if (!Categories.IsKnown(finding.Category))
             {

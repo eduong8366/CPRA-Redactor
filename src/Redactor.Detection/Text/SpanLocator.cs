@@ -65,23 +65,7 @@ public static class SpanLocator
 
         foreach (var (comparison, method) in new[] { (StringComparison.Ordinal, LocateMethod.Exact), (StringComparison.OrdinalIgnoreCase, LocateMethod.IgnoreCase) })
         {
-            var hits = new List<int>();
-            for (var from = lo; from <= hi - needle.Length;)
-            {
-                var i = text.IndexOf(needle, from, hi - from, comparison);
-                if (i < 0)
-                {
-                    break;
-                }
-
-                if (OnWordBoundaries(text, i, needle.Length))
-                {
-                    hits.Add(i);
-                }
-
-                from = i + 1;
-            }
-
+            var hits = Hits(text, needle, lo, hi, comparison);
             if (hits.Count > 0)
             {
                 var chosen = Choose(text, hits, contextBefore);
@@ -98,6 +82,45 @@ public static class SpanLocator
         return Fuzzy(view, needle, lo, hi, maxDistance) is { } fuzzy
             ? new SpanLocation(LocateMethod.Fuzzy, view.ToSegments(fuzzy.Start, fuzzy.End), fuzzy.Distance, 1)
             : SpanLocation.NotFound;
+    }
+
+    /// <summary>Every place the value appears exactly (after normalization, letter case included) on word boundaries.</summary>
+    public static IReadOnlyList<IReadOnlyList<CharRange>> LocateAll(TextView body, string value)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        ArgumentNullException.ThrowIfNull(value);
+        var needle = Normalize(value);
+        if (needle.Length == 0)
+        {
+            return [];
+        }
+
+        var view = NormalizedView(body);
+        return Hits(view.Text, needle, 0, view.Text.Length, StringComparison.Ordinal)
+            .Select(i => view.ToSegments(i, i + needle.Length))
+            .ToList();
+    }
+
+    private static List<int> Hits(string text, string needle, int lo, int hi, StringComparison comparison)
+    {
+        var hits = new List<int>();
+        for (var from = lo; from <= hi - needle.Length;)
+        {
+            var i = text.IndexOf(needle, from, hi - from, comparison);
+            if (i < 0)
+            {
+                break;
+            }
+
+            if (OnWordBoundaries(text, i, needle.Length))
+            {
+                hits.Add(i);
+            }
+
+            from = i + 1;
+        }
+
+        return hits;
     }
 
     /// <summary>The comparable form of a value or context: see the class summary.</summary>

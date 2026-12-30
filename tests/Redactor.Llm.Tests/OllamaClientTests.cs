@@ -66,6 +66,7 @@ public sealed class OllamaClientTests
         server.Paths.Single().ShouldBe("/api/chat");
         body["model"]!.GetValue<string>().ShouldBe("qwen3:8b");
         body["stream"]!.GetValue<bool>().ShouldBeFalse();
+        body["think"]!.GetValue<bool>().ShouldBeFalse();
         body["format"]!["required"]![0]!.GetValue<string>().ShouldBe("findings");
         body["options"]!["temperature"]!.GetValue<double>().ShouldBe(0);
         body["options"]!["num_predict"]!.GetValue<int>().ShouldBe(2000);

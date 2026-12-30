@@ -44,7 +44,8 @@ public static class LlmServices
                 services.AddSingleton<IChatClient>(sp => new OllamaChatClient(
                     sp.GetRequiredService<IHttpClientFactory>().CreateClient(OllamaHttpClient),
                     settings.Model,
-                    settings.Ollama.ContextTokens));
+                    settings.Ollama.ContextTokens,
+                    settings.Ollama.Think));
                 break;
 
             default:

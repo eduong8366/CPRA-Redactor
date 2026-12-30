@@ -12,7 +12,7 @@ namespace Redactor.Infrastructure.Llm;
 /// version stays on the .NET 10 line (ADR 0012). Resilience (timeouts, retries honoring Retry-After, the
 /// circuit breaker) sits in the <see cref="HttpClient"/> pipeline, configured in <see cref="LlmServices"/>.
 /// </summary>
-public sealed class OllamaChatClient(HttpClient http, string model, int contextTokens) : IChatClient
+public sealed class OllamaChatClient(HttpClient http, string model, int contextTokens, bool think = false) : IChatClient
 {
     public const string ProviderName = "ollama";
 
@@ -25,6 +25,9 @@ public sealed class OllamaChatClient(HttpClient http, string model, int contextT
         {
             ["model"] = options?.ModelId ?? model,
             ["stream"] = false,
+
+            // Reasoning models think by default, which would use up the reply's token limit before the JSON starts.
+            ["think"] = think,
             ["messages"] = new JsonArray(messages.Select(m => (JsonNode)new JsonObject
             {
                 ["role"] = m.Role.Value,

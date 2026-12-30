@@ -1,6 +1,6 @@
 # ADR 0012: The AI detector (chunking, validation, cost controls and the incomplete-review guard)
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [ADR 0013](0013-ai-evaluation-and-tuning.md) (S11): the prompt is `llm-4` with a `whose` field, code finds repeats, findings under 0.5 confidence are dropped, a rule outranks the AI, and no Azure OpenAI provider was added
 - **Date:** 2026-12-29
 
 ## Context

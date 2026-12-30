@@ -39,6 +39,20 @@ public sealed class SpanToolsTests
     }
 
     [Fact]
+    public void An_ai_guess_never_replaces_what_a_rule_found()
+    {
+        var merged = SpanMerger.Merge(
+        [
+            Span(Categories.Email, 0.9, "rule:email", (10, 30)),
+            Span(Categories.FinancialAccount, 1, "llm:x", (10, 30)),
+            Span(Categories.Phone, 0.8, "rule:phone", (45, 57)),
+            Span(Categories.HomeAddress, 1, "llm:x", (40, 60)),
+        ]);
+
+        merged.Select(d => d.Category).ShouldBe([Categories.Email, Categories.HomeAddress, Categories.Phone], "the larger AI span is kept beside the rule's");
+    }
+
+    [Fact]
     public void Same_category_overlaps_merge_and_a_contained_weaker_detection_of_another_category_is_dropped()
     {
         var merged = SpanMerger.Merge(

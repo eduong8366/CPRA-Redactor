@@ -7,6 +7,7 @@ namespace Redactor.Detection.Rules;
 /// <list type="bullet">
 /// <item>Overlapping detections of the same category become one: the union of their ranges, the highest confidence and that detection's reason, and every detector id.</item>
 /// <item>A detection inside one of another category with at least its confidence is dropped (a phone-shaped run inside a card number).</item>
+/// <item>Between a rule and the AI detector the rule wins, whatever the confidence: a checked format is not renamed by a guess.</item>
 /// <item>Other overlaps of different categories are kept: the reviewer decides.</item>
 /// </list>
 /// </summary>
@@ -40,7 +41,7 @@ public static class SpanMerger
         }
 
         var kept = merged
-            .Where(d => !merged.Any(o => !ReferenceEquals(o, d) && o.Category != d.Category && o.Confidence >= d.Confidence && Contains(o, d)))
+            .Where(d => !merged.Any(o => !ReferenceEquals(o, d) && o.Category != d.Category && Outranks(o, d) && Contains(o, d)))
             .OrderBy(d => d.Start)
             .ThenBy(d => d.Category, StringComparer.Ordinal)
             .ToList();
@@ -73,6 +74,12 @@ public static class SpanMerger
         var ids = a.DetectorId.Split('+').Concat(b.DetectorId.Split('+')).Distinct(StringComparer.Ordinal);
         return new DetectedSpan(a.Category, Union(a.Segments.Concat(b.Segments)), best.Confidence, string.Join('+', ids), best.Reason);
     }
+
+    private static bool Outranks(DetectedSpan a, DetectedSpan b) =>
+        FromRule(a) == FromRule(b) ? a.Confidence >= b.Confidence : FromRule(a);
+
+    /// <summary>A rule found it, alone or together with the AI detector.</summary>
+    private static bool FromRule(DetectedSpan d) => d.DetectorId.Split('+').Any(id => id.StartsWith("rule:", StringComparison.Ordinal));
 
     private static bool Contains(DetectedSpan outer, DetectedSpan inner) =>
         inner.Segments.All(s => outer.Segments.Any(o => o.Start <= s.Start && s.End <= o.End));

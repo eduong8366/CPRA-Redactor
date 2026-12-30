@@ -1,6 +1,6 @@
 # CPRA Redaction Assistant
 
-[![CI](https://github.com/eduong8366/cpra-redactor/actions/workflows/ci.yml/badge.svg)](https://github.com/eduong8366/cpra-redactor/actions/workflows/ci.yml)
+[![CI](https://github.com/eduong8366/CPRA-Redactor/actions/workflows/ci.yml/badge.svg)](https://github.com/eduong8366/CPRA-Redactor/actions/workflows/ci.yml)
 
 A review tool for California Public Records Act (CPRA) responses. Staff upload a document, the tool flags likely sensitive items, a person accepts or rejects each one, a supervisor approves, and the exported PDF has the accepted items **permanently removed**, not just covered with a black box.
 

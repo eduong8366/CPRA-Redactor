@@ -143,7 +143,7 @@ Each milestone ends with a working demo.
 - Not done: the NVDA script (steps 1–32) still needs a person.
 
 ## S13 – done (v1 complete)
-- Branch `s13-docs`.
+- Branch `s13-docs`, merged in PR #12.
 - New pages: [design](design.md) with pipeline, structure and status diagrams, [database diagram](db-diagram.md), [API](api.md), [user guide](user-guide.md), [privacy](privacy.md).
 - README rewritten around the results: metrics by category, two steps from the evaluation log, the text layer before and after an export, four screenshots. The details that were there moved to the design page. `tests/Redactor.Web.E2E/demo/screenshots.mjs` takes the screenshots (`qwen3:8b`); it shares `app.mjs` with the recording script.
 - Tests that keep the documentation true (`DocumentationTests`): the API page against the registered endpoints and their roles, the database page against the EF Core model, a label for every audit action, and links between pages.
@@ -177,7 +177,7 @@ Each milestone ends with a working demo.
 - No rendering check: `boxes.drawn` checks the drawing operations, and pixel clearing under boxes is left to pdfSweep. Add a PDFium render check if an agency needs it.
 - The suggestion service does not re-check, inside its transaction, that the document is still open; a decision racing with a submit could leave a pending suggestion on a submitted document. Approval and export both refuse while anything is pending, so nothing is released, but the reviewer would need a return.
 - Docker Desktop is not installed locally. Integration tests use LocalDB here and Testcontainers (`mssql/server:2022-latest`) in CI, where they have passed since S2. Docker is also needed for SQL Server 2025 (vector support) in v2.
-- The repo is on GitHub at github.com/eduong8366/cpra-redactor (public). S1's only CI run failed in the Secret scan job, not because of a finding: gitleaks-action asked for the range `d9ec7f7^..7264ce4`, and the root commit has no parent. S2–S12 were merged in PRs #1–#11 (S10: `s10-llm-detector`, CI green on all four jobs after two CI-only fixes: a CA2026 analyzer error and the timestamp false positive in the raw-byte scan).
+- The repo is on GitHub at github.com/eduong8366/CPRA-Redactor (public). S1's only CI run failed in the Secret scan job, not because of a finding: gitleaks-action asked for the range `d9ec7f7^..7264ce4`, and the root commit has no parent. S2–S13 were merged in PRs #1–#12 (S10: `s10-llm-detector`, CI green on all four jobs after two CI-only fixes: a CA2026 analyzer error and the timestamp false positive in the raw-byte scan).
 - AB 1821: confirm the chaptered text on leginfo in a browser (business-day definition, chapter number, operative date, any transition rule, SB 1034 sunset) and update ADR 0005. If it differs, add a rule row by migration.
 - Changing the holiday table does not recalculate deadlines already stored on requests (by design, ADR 0005). Consider a Supervisor action to recalculate open requests if agencies need it.
 - The default holiday list is a demo default (CalHR closures). Gov. Code §6700 lists more holidays, and cities and counties set their own.

@@ -18,7 +18,7 @@ test('shows AI suggestions next to rule suggestions, saying who found each', asy
   await page.goto(`/documents/${documentId}`);
 
   await expect(
-    page.getByText(/by AI detection \(fake provider, model fixture-[0-9a-f]{8}, prompt llm-1\)/),
+    page.getByText(/by AI detection \(fake provider, model fixture-[0-9a-f]{8}, prompt llm-\d+\)/),
   ).toBeVisible();
   const aiOption = page.getByRole('option').filter({ hasText: 'Maria Adeyemi' }).first();
   await aiOption.click();

@@ -109,7 +109,7 @@ public sealed class FixtureChatClient : IChatClient
             {
                 if (OnWordBoundaries(chunk, at, entry.Value.Length))
                 {
-                    found.Add((at, new ReplyFinding(entry.Finding.Category, entry.Value, WordsBefore(chunk, at, 5), entry.Finding.Reason, entry.Finding.Confidence)));
+                    found.Add((at, new ReplyFinding(entry.Finding.Category, entry.Value, WordsBefore(chunk, at, 5), ContextualPrompt.WhosePrivate, entry.Finding.Reason, entry.Finding.Confidence)));
                 }
             }
         }
@@ -139,6 +139,7 @@ public sealed class FixtureChatClient : IChatClient
         string Category,
         string Text,
         [property: JsonPropertyName("context_before")] string? ContextBefore,
+        string Whose,
         string Reason,
         double Confidence);
 }

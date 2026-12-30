@@ -5,7 +5,7 @@ using Json.Schema;
 namespace Redactor.Detection.Contextual;
 
 /// <summary>One value the model named. <see cref="Text"/> is the model's copy of the value, still to be located.</summary>
-public sealed record ContextualFinding(string Category, string Text, string? ContextBefore, string Reason, double Confidence);
+public sealed record ContextualFinding(string Category, string Text, string? ContextBefore, string Reason, double Confidence, string Whose = ContextualPrompt.WhosePrivate);
 
 /// <summary>
 /// A parsed reply. <see cref="Problem"/> is set when the reply as a whole cannot be used (not JSON, or not the
@@ -69,7 +69,8 @@ public static class ContextualResponse
                     text,
                     string.IsNullOrWhiteSpace(context) ? null : context,
                     item.GetProperty("reason").GetString()!.Trim(),
-                    item.GetProperty("confidence").GetDouble()));
+                    item.GetProperty("confidence").GetDouble(),
+                    item.GetProperty("whose").GetString()!));
             }
 
             return new ParsedResponse(findings, invalid, null);

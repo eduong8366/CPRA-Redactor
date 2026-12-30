@@ -27,8 +27,8 @@ public sealed class LlmOptions
 
     public int OverlapTokens { get; set; } = 200;
 
-    /// <summary>The largest reply asked for; also reserved from the budget before each call.</summary>
-    public int MaxOutputTokens { get; set; } = 2000;
+    /// <summary>The largest reply asked for (a dense four-page document needs more than 2,000); also reserved from the budget before each call.</summary>
+    public int MaxOutputTokens { get; set; } = 4000;
 
     /// <summary>The most tokens (prompt and reply) one document may use. Chunks past it are not sent.</summary>
     public int MaxTokensPerDocument { get; set; } = 150_000;

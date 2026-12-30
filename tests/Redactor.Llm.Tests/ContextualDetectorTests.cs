@@ -83,7 +83,7 @@ public sealed class ContextualDetectorTests
     public async Task A_schema_violation_is_repaired_too()
     {
         var chat = new ScriptedChatClient(
-            _ => """{"findings": [{"category": "NICKNAME", "text": "Dana", "context_before": null, "reason": "x", "confidence": 0.5}]}""",
+            _ => """{"findings": [{"category": "NICKNAME", "text": "Dana", "context_before": null, "whose": "private", "reason": "x", "confidence": 0.5}]}""",
             _ => Reply((Categories.PersonName, "Dana Whitfield")));
 
         var result = await Docs.Detector(chat).DetectAsync(Docs.Request(Docs.Pages(Complaint)));

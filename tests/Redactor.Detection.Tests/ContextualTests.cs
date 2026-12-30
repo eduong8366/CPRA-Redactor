@@ -124,8 +124,8 @@ public sealed class ContextualResponseTests
 {
     private const string Valid = """
         {"findings": [
-          {"category": "PERSON_NAME", "text": " Dana Whitfield ", "context_before": "Resident:", "reason": "A resident who complained.", "confidence": 0.92},
-          {"category": "MEDICAL", "text": "asthma", "context_before": null, "reason": "A health condition.", "confidence": 0.8}
+          {"category": "PERSON_NAME", "text": " Dana Whitfield ", "context_before": "Resident:", "whose": "private", "reason": "A resident who complained.", "confidence": 0.92},
+          {"category": "MEDICAL", "text": "asthma", "context_before": null, "whose": "private", "reason": "A health condition.", "confidence": 0.8}
         ]}
         """;
 
@@ -159,8 +159,8 @@ public sealed class ContextualResponseTests
     [InlineData("", "empty")]
     [InlineData("Sure! Here are the findings: Dana Whitfield", "not valid JSON")]
     [InlineData("""{"findings": [{"category": "PERSON_NAME", "text": "Dana Whitfield"}]}""", "required")]
-    [InlineData("""{"findings": [{"category": "NICKNAME", "text": "Dana", "context_before": null, "reason": "x", "confidence": 0.5}]}""", "enum")]
-    [InlineData("""{"findings": [{"category": "PHONE", "text": "555-0100", "context_before": null, "reason": "x", "confidence": 1.5}]}""", "maximum")]
+    [InlineData("""{"findings": [{"category": "NICKNAME", "text": "Dana", "context_before": null, "whose": "private", "reason": "x", "confidence": 0.5}]}""", "enum")]
+    [InlineData("""{"findings": [{"category": "PHONE", "text": "555-0100", "context_before": null, "whose": "private", "reason": "x", "confidence": 1.5}]}""", "maximum")]
     [InlineData("""{"findings": [], "notes": "Dana Whitfield"}""", "additionalProperties")]
     [InlineData("""[{"category": "PHONE"}]""", "type")]
     public void Malformed_replies_are_refused_with_a_problem_that_does_not_quote_them(string reply, string expected)
@@ -182,9 +182,9 @@ public sealed class ContextualResponseTests
         {
             findings = new object[]
             {
-                new { category = "PERSON_NAME", text = "  ", context_before = (string?)null, reason = "x", confidence = 0.5 },
-                new { category = "MEDICAL", text = new string('a', ContextualPrompt.MaxValueLength + 1), context_before = (string?)null, reason = "x", confidence = 0.5 },
-                new { category = "EMAIL", text = "dana@example.com", context_before = (string?)null, reason = "x", confidence = 0.5 },
+                new { category = "PERSON_NAME", text = "  ", context_before = (string?)null, whose = "private", reason = "x", confidence = 0.5 },
+                new { category = "MEDICAL", text = new string('a', ContextualPrompt.MaxValueLength + 1), context_before = (string?)null, whose = "private", reason = "x", confidence = 0.5 },
+                new { category = "EMAIL", text = "dana@example.com", context_before = (string?)null, whose = "private", reason = "x", confidence = 0.5 },
             },
         });
 
@@ -220,6 +220,22 @@ public sealed class FindingLocatorTests
         located.Spans[0].DetectorId.ShouldBe(ContextualPrompt.DetectorId);
         located.Spans[0].Reason.ShouldBe("AI: A private resident.");
         located.Spans[0].Confidence.ShouldBe(0.9);
+    }
+
+    [Fact]
+    public void A_finding_the_model_doubts_or_says_is_not_private_is_left_out_and_is_not_unlocatable()
+    {
+        var (body, chunk, text) = Setup(["Records Unit: 916-555-0110", "Resident: Dana Whitfield"]);
+
+        var located = FindingLocator.Locate(body, chunk,
+        [
+            Finding(Categories.Phone, "916-555-0110", confidence: 0),
+            Finding(Categories.Phone, "916-555-0110") with { Whose = "agency" },
+            Finding(Categories.PersonName, "Dana Whitfield", confidence: ContextualPrompt.MinConfidence),
+        ]);
+
+        located.Spans.Select(s => Slice(text, s.Segments)).ShouldBe(["Dana Whitfield"]);
+        located.Unlocatable.ShouldBe(0);
     }
 
     [Fact]

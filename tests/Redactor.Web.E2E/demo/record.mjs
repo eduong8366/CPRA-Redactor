@@ -13,28 +13,28 @@
 import { chromium } from '@playwright/test';
 import gifenc from 'gifenc';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { PNG } from 'pngjs';
+import {
+  accounts,
+  api,
+  baseURL,
+  here,
+  isPublic,
+  media,
+  newRequest,
+  sample,
+  showPageImages,
+  signIn,
+  size,
+  suggestions,
+  upload,
+  waitUntilReady,
+} from './app.mjs';
 
 const { GIFEncoder, applyPalette, quantize } = gifenc;
-const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, '../../..');
-const media = join(root, 'docs/media');
-const samplePdf = join(root, 'data/synthetic/dev/dev-001.pdf');
-const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:5288';
-const size = { width: 1280, height: 800 };
+const samplePdf = sample('dev-001.pdf');
 const only = process.argv[2];
-
-const accounts = {
-  staff: { email: 'staff@demo.test', password: process.env.DEMO_STAFF_PASSWORD },
-  supervisor: { email: 'supervisor@demo.test', password: process.env.DEMO_SUPERVISOR_PASSWORD },
-};
-if (!accounts.staff.password || !accounts.supervisor.password) {
-  throw new Error(
-    'Set DEMO_STAFF_PASSWORD and DEMO_SUPERVISOR_PASSWORD (scripts/setup.ps1 shows them).',
-  );
-}
 
 /** Shows a caption along the bottom of the window. */
 async function caption(page, text) {
@@ -63,58 +63,6 @@ async function caption(page, text) {
 const announcement = (page, selector = 'app-document-view > .confirmation') =>
   page.locator(selector).innerText();
 
-async function signIn(page, { email, password }) {
-  await page.goto('/login');
-  await page.fill('#email', email);
-  await page.fill('#password', password);
-  await page.keyboard.press('Enter');
-  await page.getByText(`Signed in as ${email}`).waitFor({ state: 'attached' });
-}
-
-async function api(page, method, path, options = {}) {
-  const cookies = await page.context().cookies();
-  const token = cookies.find((c) => c.name === 'XSRF-TOKEN')?.value ?? '';
-  const response = await page.request.fetch(path, {
-    method,
-    headers: { 'X-XSRF-TOKEN': decodeURIComponent(token) },
-    ...options,
-  });
-  if (!response.ok()) {
-    throw new Error(`${method} ${path}: ${response.status()} ${await response.text()}`);
-  }
-  return response.json();
-}
-
-async function newRequest(page) {
-  const receivedDate = new Date(Date.now() - 48 * 3600_000).toISOString().slice(0, 10);
-  const description = 'Incident reports from the Oak Valley Sports Complex, March 2026.';
-  return (await api(page, 'POST', '/api/v1/requests', { data: { description, receivedDate } })).id;
-}
-
-/** The suggestions in list order, with the text each one covers. */
-async function suggestions(page, documentId) {
-  const list = await api(page, 'GET', `/api/v1/documents/${documentId}/suggestions`);
-  const { text } = await api(page, 'GET', `/api/v1/documents/${documentId}/text`);
-  return list.suggestions.map((s) => ({ ...s, value: text.slice(s.charStart, s.charEnd) }));
-}
-
-/** The records office's own phone number and email are public, so a reviewer rejects them. */
-const isPublic = (s) => s.value === '916.555.0110' || s.value.endsWith('@cityofriverbend.example');
-
-async function showPageImages(page) {
-  await page.getByRole('listbox').waitFor();
-  await page.getByLabel('Page images').check();
-  await page.locator('.overlay-box').first().waitFor();
-  // Put the list and the page next to each other.
-  await page.evaluate(() => {
-    const list = document.querySelector('[role="listbox"]');
-    window.scrollTo(0, list.getBoundingClientRect().top + window.scrollY - 180);
-  });
-  await page
-    .locator('[role="option"][tabindex="0"]')
-    .evaluate((o) => o.focus({ preventScroll: true }));
-}
-
 async function recordVideo(browser) {
   const folder = join(here, '../test-results/video');
   rmSync(folder, { recursive: true, force: true });
@@ -130,7 +78,7 @@ async function recordVideo(browser) {
   await caption(page, 'Reviewing a public record before release. All data is synthetic.');
   await pause(3500);
   await signIn(page, accounts.staff);
-  const requestId = await newRequest(page);
+  const { id: requestId } = await newRequest(page);
   await page.goto(`/requests/${requestId}`);
   await page.locator('#file').waitFor();
   await caption(
@@ -146,9 +94,7 @@ async function recordVideo(browser) {
   const link = page.getByRole('link', { name: /dev-001\.pdf/ }).first();
   await link.waitFor();
   const [{ id: documentId }] = await api(page, 'GET', `/api/v1/requests/${requestId}/documents`);
-  while ((await api(page, 'GET', `/api/v1/documents/${documentId}`)).status !== 'ReadyForReview') {
-    await pause(500);
-  }
+  await waitUntilReady(page, documentId);
   await pause(3000);
 
   await link.click();
@@ -226,15 +172,8 @@ async function recordVideo(browser) {
   const exported = await page.request.get(`/api/v1/exports/${latest.id}/file`);
   const body = await exported.body();
   const second = await newRequest(page);
-  const copy = await api(page, 'POST', `/api/v1/requests/${second}/documents`, {
-    multipart: {
-      file: { name: 'dev-001-redacted.pdf', mimeType: 'application/pdf', buffer: body },
-    },
-  });
-  while ((await api(page, 'GET', `/api/v1/documents/${copy.id}`)).status !== 'ReadyForReview') {
-    await pause(500);
-  }
-  await page.goto(`/documents/${copy.id}`);
+  const copyId = await upload(page, second.id, 'dev-001-redacted.pdf', body);
+  await page.goto(`/documents/${copyId}`);
   await page.locator('.text-lines').first().waitFor();
   await page.locator('#text-heading').evaluate((h) => h.scrollIntoView({ block: 'start' }));
   await caption(page, 'The exported file, opened again: the removed text cannot be extracted.');
@@ -286,15 +225,8 @@ async function recordGif(browser) {
   const context = await browser.newContext({ baseURL, viewport: size });
   const page = await context.newPage();
   await signIn(page, accounts.staff);
-  const requestId = await newRequest(page);
-  const { id: documentId } = await api(page, 'POST', `/api/v1/requests/${requestId}/documents`, {
-    multipart: {
-      file: { name: 'dev-001.pdf', mimeType: 'application/pdf', buffer: readFileSync(samplePdf) },
-    },
-  });
-  while ((await api(page, 'GET', `/api/v1/documents/${documentId}`)).status !== 'ReadyForReview') {
-    await page.waitForTimeout(500);
-  }
+  const { id: requestId } = await newRequest(page);
+  const documentId = await upload(page, requestId, 'dev-001.pdf', readFileSync(samplePdf));
   await page.goto(`/documents/${documentId}`);
   await showPageImages(page);
   const items = await suggestions(page, documentId);

@@ -16,7 +16,7 @@ Each milestone ends with a working demo.
 | S9 | Approval workflow and true-redaction export with verification | ✅ Done |
 | S10 | LLM detector (local and fake providers) | ✅ Done |
 | S11 | AI evaluation (local model, no spending) | ⏭ Next |
-| S12 | Deploy to Azure (free tiers only) | |
+| S12 | Run it locally and show it (no deployment) | |
 | S13 | Documentation and polish (**v1 complete**) | |
 | S14 | v2: CPRA corpus and retrieval evaluation | |
 | S15 | v2: grounded explanations | |
@@ -129,8 +129,8 @@ Each milestone ends with a working demo.
 - `tools/Redactor.Eval`: a `--mode rules+llm` with `--provider` and `--runs 3` (mean and range), reusing `ChatContextualDetector` with in-memory cache and budget; report tokens, unlocatable and failed chunks (cost is $0 locally). Never with the Fake provider.
 - Tune `llm-1` on dev only; log each change and its effect in `docs/eval/eval-log.md` and bump the prompt version.
 - Run the held-out test split once, at the end; write `docs/eval/comparison.md`. State that the numbers are for a local open model, not a hosted one.
-- Deferred until the user approves spending: the Azure OpenAI provider and Bicep from the original S11 plan, and an optional hosted-model comparison run (for example Claude Haiku 5.5, roughly under $1 for the whole eval). Revisit before S12.
-- Knock-on for S12 (see the design plan): free tiers only, and the deployed demo runs rules-only because a local model cannot be hosted on a free tier. B1 or anything billed needs approval first.
+- Deferred until the user approves spending: the Azure OpenAI provider and Bicep from the original S11 plan, and an optional hosted-model comparison run (for example Claude Haiku 5.5, roughly under $1 for the whole eval).
+- S12 after that (see the design plan): Azure deployment is dropped, because no free tier can run Ollama at no cost. S12 is a one-command local setup with seeded demo data, Ollama steps, a Content-Security-Policy, and a demo video and GIF.
 - Run the NVDA script in `docs/accessibility.md` (steps 1–30) and record the results.
 
 ## Open issues
@@ -140,7 +140,7 @@ Each milestone ends with a working demo.
 - The budget reservation covers the first call only; a repair call can take a day slightly past the budget (the next reservation sees it).
 - The AI runs inside the extraction job, so the document stays "Processing" until it finishes. With a slow model on a CPU and 30 pages that can be many minutes; the lease is renewed before each call. Move it to its own job if that becomes a problem.
 - Each LLM call sends the whole system prompt and schema (about 1,000 tokens) with every chunk. Provider-side prompt caching (Azure OpenAI caches repeated prefixes automatically above 1,024 tokens) would cut the cost; check when a hosted provider is added (deferred from S11).
-- **Image redaction needs Windows.** pdfSweep for .NET is built for .NET Framework only (NU1701 suppressed) and clears image pixels with System.Drawing, which .NET supports on Windows only. On Linux a box over an image fails the export (safely, with a message). S12: host on Windows App Service, or accept the limit and say so in the UI. CI (Ubuntu) runs only the refusal test; the image test runs on Windows.
+- **Image redaction needs Windows.** pdfSweep for .NET is built for .NET Framework only (NU1701 suppressed) and clears image pixels with System.Drawing, which .NET supports on Windows only. On Linux a box over an image fails the export (safely, with a message). With no deployment, the app runs on Windows locally, so images redact there; S12 states the Windows requirement in the README. CI (Ubuntu) runs only the refusal test; the image test runs on Windows.
 - The PdfPig-made test fixtures use Helvetica with `/StandardEncoding`, which iText looks up as a .NET encoding name; a small provider maps it to Latin-1. Real PDFs with symbols in StandardEncoding (curly quotes, dashes) may get slightly wrong glyph widths in pdfSweep; the verifier's `text.kept` and `glyphs.under-boxes` checks would catch a visible effect.
 - `TextPositionNormalizer` reads iText's text-render events to pin positions before pdfSweep. If an iText upgrade changes pdfSweep's handling of removed `Tj` operations, the step may become unnecessary; the PdfPig-fixture tests show whether it is.
 - Exports run synchronously in the request (well under a second for the synthetic documents). Move them to the job queue if large documents or many concurrent exports make requests slow.
@@ -151,16 +151,15 @@ Each milestone ends with a working demo.
 - AB 1821: confirm the chaptered text on leginfo in a browser (business-day definition, chapter number, operative date, any transition rule, SB 1034 sunset) and update ADR 0005. If it differs, add a rule row by migration.
 - Changing the holiday table does not recalculate deadlines already stored on requests (by design, ADR 0005). Consider a Supervisor action to recalculate open requests if agencies need it.
 - The default holiday list is a demo default (CalHR closures). Gov. Code §6700 lists more holidays, and cities and counties set their own.
-- `EnableRetryOnFailure` is off: the explicit transactions in the audit log and request service must first be wrapped in an execution strategy. Needed for Azure SQL (S12).
-- The hash chain cannot by itself detect removal of the newest rows (there is no later row to break). The trigger and permissions block it for the app; to detect it after the fact, periodically record the head hash outside the database (for example in the deployment logs or Blob storage). Do it in S12, with the storage account.
-- S12: add forwarded-headers handling for App Service so HTTPS detection and per-address rate limiting see the client, not the proxy.
+- `EnableRetryOnFailure` is off: the explicit transactions in the audit log and request service must first be wrapped in an execution strategy. Only needed for Azure SQL, which is no longer planned.
+- The hash chain cannot by itself detect removal of the newest rows (there is no later row to break). The trigger and permissions block it for the app; to detect it after the fact, periodically record the head hash outside the database (for example in a file). Optional now that there is no deployment.
 - CI warns that actions/checkout@v4, setup-dotnet@v4, setup-node@v4, upload-artifact@v4 and gitleaks-action@v2 target Node 20 (the runner forces them onto Node 24). Bump them when newer majors exist.
 - The UI is checked by axe, Playwright keyboard runs, unit tests and forced-colors and reflow tests (S8, S9), but **not yet with a screen reader**. The NVDA script in `docs/accessibility.md` (steps 1–30) needs a person to run it and record what NVDA says; its results row is marked "Not run yet".
 - Optional: install gitleaks locally and add it as a pre-commit hook.
 - The `e2e` CI job ran green on the S8 pull request. The S9 test exports a document in CI on Linux; dev-010 has no images, so pdfSweep needs no System.Drawing there.
 - The manual text search runs in the browser over the document text. Fine at the 30-page cap; larger documents would need a server-side search that returns offsets.
 - Manual redactions have no "propagate to every occurrence" action: the search plus "Select all" covers it, so a reviewer sees each match first. Reconsider in S11 if AI suggestions make it common (AI suggestions already come one per occurrence, grouped by "Accept all occurrences").
-- The Blob document store is untested against Azure (no Azurite in CI). Test it in S12 with the managed identity, add the Blob lifecycle rule as a backstop to the purge, and add a storage check to `/health/ready`.
+- The Blob document store (S4) is unused now that there is no deployment, and it was never tested against Azure. In S12, delete it or mark it unused.
 - When a Content-Security-Policy is added (S12), allow `worker-src 'self'` for `/pdfjs/pdf.worker.min.mjs`.
 - PdfPig reading order held on every S5 layout (tables, a two-column form, address blocks). It is still untested on multi-column flowing text and on PDFs from other producers (Word, OCR), since all synthetic files come from QuestPDF.
 - Deleting a request is not possible, so documents never orphan; if request deletion is added, decide what happens to their documents (the FK is `Restrict`).

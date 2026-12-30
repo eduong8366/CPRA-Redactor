@@ -19,7 +19,7 @@ The project's central measurement compares rules-only detection against rules pl
 
 | Area | Choice | Why |
 |---|---|---|
-| Shape | Modular monolith: one ASP.NET Core app that also serves the Angular build | One App Service, same-origin cookies, no CORS, simple and free to host. See [ADR 0004](adr/0004-modular-monolith.md). |
+| Shape | Modular monolith: one ASP.NET Core app that also serves the Angular build | One process, same-origin cookies, no CORS, simple to run locally. See [ADR 0004](adr/0004-modular-monolith.md). |
 | PDF extraction | **UglyToad.PdfPig** (Apache-2.0) | Letter- and word-level boxes, reading-order word extraction, font information. Free. |
 | True redaction | **iText Core + pdfSweep** (AGPL-3.0 or commercial), behind `IPdfRedactor` | Removes glyphs, vector paths and image pixels under a region instead of drawing a box on top. The repository is AGPL-3.0 to satisfy the license; an agency would buy a commercial license or swap in another implementation. See [ADR 0002](adr/0002-pdf-libraries-and-licensing.md). |
 | Rejected PDF options | Aspose and Syncfusion (paid, or a community license needing per-user keys); PDFsharp (MIT, no redaction, so hand-rewriting content streams is high risk); MuPDF.NET (AGPL, less mature .NET bindings) | |
@@ -29,9 +29,9 @@ The project's central measurement compares rules-only detection against rules pl
 | LLM output | Structured outputs (`json_schema`, strict), validated again with JsonSchema.Net plus domain checks | |
 | Resilience | `Microsoft.Extensions.Http.Resilience` (Polly): timeout, retry with backoff that honors `Retry-After`, circuit breaker | |
 | Auth | ASP.NET Core Identity, cookie auth plus antiforgery, roles `Staff` and `Supervisor`, seeded demo users | Microsoft Entra ID is a stretch goal. |
-| Vector store (v2) | **SQL Server 2025 / Azure SQL native `VECTOR` type** with exact `VECTOR_DISTANCE` | The corpus is small (a few thousand chunks), so exact search is fast, and it stays in the same database with no extra service. Azure AI Search's free tier is the fallback if the vector type is unavailable on the free SQL tier. |
+| Vector store (v2) | **SQL Server 2025 native `VECTOR` type** (local Developer edition) with exact `VECTOR_DISTANCE` | The corpus is small (a few thousand chunks), so exact search is fast, and it stays in the same database with no extra service. If the vector type is unavailable, exact cosine similarity in code is the fallback. |
 | Tests | xUnit, Shouldly, Testcontainers for SQL Server, Vitest for Angular, Playwright plus `@axe-core/playwright` for end-to-end and accessibility | |
-| IaC / CI | Bicep in `infra/`; GitHub Actions with OIDC federated credentials (no Azure secrets stored in GitHub); gitleaks secret scan | |
+| CI | GitHub Actions (build, tests, accessibility checks); gitleaks secret scan | No deployment: the app runs locally (S12). |
 
 ### CPRA deadline: verified, not hardcoded
 - Gov. Code **§7922.535** has required a determination within **10 days**, extendable by written notice by **up to 14 days** for "unusual circumstances" (defined in the same section and expanded by SB 1034 for emergencies).
@@ -54,7 +54,7 @@ The project's central measurement compares rules-only detection against rules pl
     Redactor.Application/       # use cases, interfaces (IDocumentStore, IPdfExtractor,
                                 #   IPdfRedactor, IContextualDetector, IAuditLog, IClock)
     Redactor.Infrastructure/    # EF Core DbContext/migrations, PdfPig extractor, iText redactor +
-                                #   sanitizer, LLM detectors, blob/file storage, job queue worker
+                                #   sanitizer, LLM detectors, file storage, job queue worker
     Redactor.Api/               # ASP.NET Core: endpoints, auth, ProblemDetails, OpenAPI, serves SPA
     Redactor.Web/               # Angular app
   tools/
@@ -67,8 +67,8 @@ The project's central measurement compares rules-only detection against rules pl
   data/synthetic/{dev,test}/    # generated PDFs + labels (committed, small)
   docs/  design-plan.md  roadmap.md  design.md  db-diagram.md (Mermaid ER)  api.md
          user-guide.md  privacy.md  accessibility.md  labeling-guide.md  adr/  eval/
-  infra/  main.bicep + modules
-  .github/workflows/  ci.yml  deploy.yml  eval.yml (manual dispatch)
+  scripts/  local setup (S12)
+  .github/workflows/  ci.yml  eval.yml (manual dispatch)
 ```
 
 **Processing pipeline:**
@@ -94,7 +94,7 @@ The project's central measurement compares rules-only detection against rules pl
 - A document with failed chunks shows a **"AI detection incomplete for pages X–Y — review manually"** banner and cannot be submitted until the reviewer acknowledges it. Failures are never silent.
 
 **Cost control:**
-- **Cost policy: the project spends nothing.** The model runs locally through Ollama, and the cloud uses free tiers only. Anything billable (a hosted model, a paid App Service tier, storage beyond a free allowance) needs explicit approval first.
+- **Cost policy: the project spends nothing.** The model runs locally through Ollama, and nothing is deployed to the cloud. Anything billable (a hosted model, cloud hosting) needs explicit approval first.
 - Rules run first; the model runs only on top of them.
 - Results cached by `(chunkHash, promptVersion, model)`.
 - Per-document page and token caps, and a daily token budget enforced in code. With a local model they limit run time, and they would limit cost if a hosted provider is ever approved.
@@ -262,13 +262,14 @@ Each milestone ends with a working demo and an update to [roadmap.md](roadmap.md
 *Demo:* `docs/eval/comparison.md` with per-category tables and a chart.
 
 ### Phase E: Ship v1
-**S12 – Deploy.**
-- Free tiers only: Bicep for App Service F1, the Azure SQL Database free offer, Storage (Blob, LRS, with a lifecycle rule deleting files after 7 days) and Application Insights (no request body capture). Check each resource's free allowance before creating it; B1 or anything billed needs approval first.
-- The deployed demo runs rules-only: a local Ollama model cannot be hosted on a free tier, so AI detection stays off in the cloud unless a hosted provider is approved.
-- Managed identity to SQL and Blob. `deploy.yml` signs in with GitHub OIDC, and EF migrations run as a bundle in the pipeline.
-- Demo banner ("Synthetic data only. Not legal advice.") and upload caps.
+**S12 – Run it locally and show it.** *(Changed on 2026-12-29: Azure deployment dropped, because no free tier can run Ollama at no cost.)*
+- A one-command local setup (a PowerShell script in `scripts/`): check the prerequisites (.NET 10, Node, SQL Server LocalDB or Express, Ollama), apply the migrations, build the SPA into the API, and seed demo accounts and a few synthetic sample documents.
+- Ollama setup steps naming the model and tag used in S11. Check what the app shows when Ollama is not running, and make that message clear (the rules still run).
+- Hardening that still applies locally: a Content-Security-Policy (with `worker-src 'self'` for the pdf.js worker), the upload caps and the demo banner ("Synthetic data only. Not legal advice.").
+- State in the README that image redaction needs Windows (pdfSweep uses System.Drawing).
+- Record a short demo video and a GIF of a keyboard-only review for the README.
 
-*Demo:* a live URL; log in with the demo accounts listed in the README.
+*Demo:* a fresh clone runs with one command by following the README; the demo accounts are listed there.
 
 **S13 – Documentation and polish.** `design.md` (with a pipeline diagram), `db-diagram.md`, `api.md` (a summary plus a link to OpenAPI), a one-page `user-guide.md`, `privacy.md`, and a README with screenshots, a GIF and the metrics table. Fill gaps in test coverage. **v1 complete.**
 
@@ -329,10 +330,10 @@ Each milestone ends with a working demo and an update to [roadmap.md](roadmap.md
 
 ---
 
-## 7. Privacy, secrets and Azure settings
+## 7. Privacy and secrets
 
-- **Synthetic data only.** Upload caps (10 MB, 30 pages), a demo banner, a demo login gate, and automatic purging of documents, exports, the LLM cache and blobs after 7 days (`PurgeAfter`, plus a Blob lifecycle rule).
-- **Logs:** never log document text, prompts or completions. Log IDs, hashes, token counts and latency. Turn off Application Insights request-body capture, and scrub exception messages that could contain document text.
+- **Synthetic data only.** Upload caps (10 MB, 30 pages), a demo banner, a demo login gate, and automatic purging of documents, exports, the LLM cache and stored files after 7 days (`PurgeAfter`).
+- **Logs:** never log document text, prompts or completions. Log IDs, hashes, token counts and latency. Never capture request bodies, and scrub exception messages that could contain document text.
 - **Local model:** Ollama runs on the development machine, so prompts and completions do not leave it.
 - **Azure OpenAI (only if a hosted provider is approved later):**
   - Prompts are not used for training.
@@ -341,13 +342,12 @@ Each milestone ends with a working demo and an update to [roadmap.md](roadmap.md
   - The resource is deployed in a US region, with Entra or managed-identity authentication and `disableLocalAuth=true`.
 - **Secrets:**
   - Development uses `dotnet user-secrets`.
-  - Production uses managed identity everywhere: no connection-string passwords and no API keys.
-  - CI signs in to Azure with GitHub OIDC, so neither the repository nor Actions store Azure secrets.
+  - Nothing is deployed, so there are no production secrets; CI stores no secrets either.
   - gitleaks runs in CI (and optionally as a pre-commit hook), and local override files (`appsettings.*.local.json`) are gitignored.
 
 **Prerequisites:**
 - **Locally:** .NET 10 SDK, Node 24 LTS and the Angular CLI, Docker Desktop (for Testcontainers and SQL Server 2025 Developer), and Ollama with a local model (needed from S11).
-- **In the cloud, from S12:** an Azure subscription used on free tiers only, and an Entra app registration with federated credentials for GitHub. No Azure OpenAI.
+- **In the cloud:** nothing. The app is not deployed.
 - **Expected cost:** $0. Anything billable needs approval first.
 
 ---
@@ -363,8 +363,7 @@ Each milestone ends with a working demo and an update to [roadmap.md](roadmap.md
 | LLM nondeterminism makes metrics noisy | Temperature 0, 3 runs, report the range, and keep the held-out test set untouched until the end |
 | Prompts overfit to the synthetic templates | Held-out split; test-set templates use different phrasing |
 | A local 8B model is weaker than a hosted one, so AI recall is lower | Report the numbers as a local open model's; the provider interface lets a hosted model be compared later if spending is approved |
-| Azure signup delays or free-tier limits | The evaluation (S11) needs no Azure; Azure is first needed in S12 |
-| F1 App Service limits (CPU minutes, cold start) | Small documents; B1 (about $13 a month, and it can be stopped) only with approval |
+| No live demo URL | A one-command local setup, plus screenshots, a GIF and a demo video in the README |
 | CPRA rule change (AB 1821) | Effective-dated rules; verified in S3 |
 | Accessibility of a canvas-based viewer | The text view is the accessible primary path; the canvas is decorative, with an overlay that mirrors it |
 | Scope creep (OCR, Entra, multi-tenancy) | Non-goals list; v2 starts only after S13 |

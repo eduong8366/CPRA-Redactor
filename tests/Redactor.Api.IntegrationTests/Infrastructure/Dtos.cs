@@ -137,6 +137,7 @@ public sealed record AiDetectionResponse(
     int ChunkCount,
     int FailedChunks,
     IReadOnlyList<int> FailedPages,
+    IReadOnlyList<string> FailureReasons,
     int UnlocatableCount,
     IReadOnlyList<int> UnlocatablePages,
     int InputTokens,

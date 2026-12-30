@@ -1,5 +1,6 @@
 using Redactor.Detection.Rules;
 using Redactor.Detection.Text;
+using Redactor.Domain.Suggestions;
 
 namespace Redactor.Application.Detection;
 
@@ -43,6 +44,7 @@ public enum ChunkStatus
 }
 
 /// <param name="Error">For a failed call, the exception type. Never a message, which could quote document text.</param>
+/// <param name="ModelNotFound">For a failed call: the provider answered that it does not have the model.</param>
 public sealed record ChunkOutcome(
     int Index,
     int FirstPage,
@@ -55,7 +57,18 @@ public sealed record ChunkOutcome(
     int Findings,
     int Unlocatable,
     int Invalid,
-    string? Error = null);
+    string? Error = null,
+    bool ModelNotFound = false)
+{
+    /// <summary>Why the chunk was not checked; null when it was.</summary>
+    public AiFailureReason? FailureReason => Status switch
+    {
+        ChunkStatus.Malformed => AiFailureReason.UnusableReply,
+        ChunkStatus.CallFailed => ModelNotFound ? AiFailureReason.ModelNotFound : AiFailureReason.NoAnswer,
+        ChunkStatus.OverBudget => AiFailureReason.OverBudget,
+        _ => null,
+    };
+}
 
 /// <summary>What the AI detector found in a document, and how each chunk went.</summary>
 /// <param name="Spans">Located findings, merged so each value appears once per category.</param>
@@ -85,6 +98,9 @@ public sealed record ContextualDetectionResult(
 
     /// <summary>The pages of chunks that failed, in order.</summary>
     public IReadOnlyList<int> FailedPages => PagesOf(Chunks.Where(c => c.Status != ChunkStatus.Succeeded));
+
+    public IReadOnlyList<AiFailureReason> FailureReasons =>
+        Chunks.Select(c => c.FailureReason).OfType<AiFailureReason>().Distinct().Order().ToList();
 
     /// <summary>The pages of chunks with findings that could not be located in the text.</summary>
     public IReadOnlyList<int> UnlocatablePages => PagesOf(Chunks.Where(c => c.Unlocatable > 0));

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -81,7 +82,7 @@ public sealed partial class ChatContextualDetector(
 
                     if (call.Error is not null)
                     {
-                        outcome = new ChunkOutcome(chunk.Index, chunk.FirstPage, chunk.LastPage, ChunkStatus.CallFailed, false, call.Repaired, call.InputTokens, call.OutputTokens, 0, 0, 0, call.Error);
+                        outcome = new ChunkOutcome(chunk.Index, chunk.FirstPage, chunk.LastPage, ChunkStatus.CallFailed, false, call.Repaired, call.InputTokens, call.OutputTokens, 0, 0, 0, call.Error, call.ModelNotFound);
                     }
                     else if (!call.Parsed!.Usable)
                     {
@@ -173,7 +174,9 @@ public sealed partial class ChatContextualDetector(
         catch (Exception ex)
 #pragma warning restore CA1031
         {
-            return new CallResult(null, null, input, output, repaired, ex.GetType().Name);
+            // Ollama answers 404 when the model has not been pulled.
+            var modelNotFound = ex is HttpRequestException { StatusCode: HttpStatusCode.NotFound };
+            return new CallResult(null, null, input, output, repaired, ex.GetType().Name, modelNotFound);
         }
     }
 
@@ -192,7 +195,7 @@ public sealed partial class ChatContextualDetector(
         return (reply, ContextualResponse.Parse(reply));
     }
 
-    private sealed record CallResult(string? Reply, ParsedResponse? Parsed, int InputTokens, int OutputTokens, bool Repaired, string? Error);
+    private sealed record CallResult(string? Reply, ParsedResponse? Parsed, int InputTokens, int OutputTokens, bool Repaired, string? Error, bool ModelNotFound = false);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "AI detection document {DocumentId} chunk {Chunk} of {ChunkCount}: {Status}, cached {Cached}, repaired {Repaired}, tokens {InputTokens}+{OutputTokens}, findings {Findings}, unlocatable {Unlocatable}, error {ErrorType}, {ElapsedMs} ms.")]
     private static partial void LogChunk(ILogger logger, int? documentId, int chunk, int chunkCount, ChunkStatus status, bool cached, bool repaired, int inputTokens, int outputTokens, int findings, int unlocatable, string? errorType, long elapsedMs);

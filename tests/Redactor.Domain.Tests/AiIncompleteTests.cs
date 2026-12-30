@@ -87,7 +87,7 @@ public sealed class AiIncompleteTests
             "llm-1",
             "ollama",
             "qwen3:8b",
-            new LlmRunStatistics(4, 3, 1, 1, 2400, 120, 0m, 2, [3, 2, 3], [1]),
+            new LlmRunStatistics(4, 3, 1, 1, 2400, 120, 0m, 2, [3, 2, 3], [1], [AiFailureReason.OverBudget, AiFailureReason.NoAnswer, AiFailureReason.OverBudget]),
             Now,
             Now.AddSeconds(30));
 
@@ -96,6 +96,6 @@ public sealed class AiIncompleteTests
         run.Incomplete.ShouldBeTrue();
         run.FailedPages.ShouldBe([2, 3]);
         run.UnlocatablePages.ShouldBe([1]);
-        Should.Throw<ArgumentOutOfRangeException>(() => DetectionRun.CompletedLlm(5, "llm-1", "x", "y", new LlmRunStatistics(0, 1, 2, 0, 0, 0, null, 0, [], []), Now, Now));
+        Should.Throw<ArgumentOutOfRangeException>(() => DetectionRun.CompletedLlm(5, "llm-1", "x", "y", new LlmRunStatistics(0, 1, 2, 0, 0, 0, null, 0, [], [], []), Now, Now));
     }
 }

@@ -8,6 +8,7 @@ using Polly.Timeout;
 using Redactor.Application.Detection;
 using Redactor.Detection;
 using Redactor.Detection.Contextual;
+using Redactor.Domain.Suggestions;
 using Redactor.Infrastructure.Llm;
 
 namespace Redactor.Llm.Tests;
@@ -119,6 +120,18 @@ public sealed class OllamaClientTests
         result.Chunks.Single().Status.ShouldBe(ChunkStatus.CallFailed);
         result.Incomplete.ShouldBeTrue();
         result.FailedPages.ShouldBe([1]);
+        result.FailureReasons.ShouldBe([AiFailureReason.NoAnswer]);
+    }
+
+    [Fact]
+    public async Task A_model_that_was_never_pulled_is_reported_as_missing_without_retries()
+    {
+        var (client, server) = Create(_ => new HttpResponseMessage(HttpStatusCode.NotFound));
+
+        var result = await Docs.Detector(client).DetectAsync(Docs.Request(Docs.Pages(["Complainant: Dana Whitfield"])));
+
+        server.Attempts.ShouldBe(1);
+        result.FailureReasons.ShouldBe([AiFailureReason.ModelNotFound]);
     }
 
     [Fact]

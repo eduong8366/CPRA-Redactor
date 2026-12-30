@@ -450,6 +450,7 @@ public sealed class SuggestionService(
             run.ChunkCount,
             run.FailedChunks,
             run.FailedPages,
+            run.FailureReasons,
             run.UnlocatableCount,
             run.UnlocatablePages,
             run.InputTokens,

@@ -86,6 +86,9 @@ internal static class LlmEvalRunner
         Action<int, int, int>? progress = null)
     {
         var clock = Stopwatch.StartNew();
+
+        // Read before the runs: the working tree may change while they go on for several minutes.
+        var head = Git.Head(repositoryRoot);
         var documents = EvalRunner.Prepare(dataset, split, limit);
         var detector = new ChatContextualDetector(chat, new NoCache(), new NoBudget(), new SystemClock(), Options.Create(options), NullLogger<ChatContextualDetector>.Instance);
         var scored = new List<(Scorecard, LlmStats)>();
@@ -118,7 +121,7 @@ internal static class LlmEvalRunner
         }
 
         return LlmEvalReport.Build(
-            EvalRunner.Info(dataset, split, name, RulesPlusLlm, repositoryRoot, clock),
+            EvalRunner.Info(dataset, split, name, RulesPlusLlm, head, clock),
             info,
             EvalRunner.Pages(documents),
             EvalRunner.Score(documents, d => d.RuleDetections),

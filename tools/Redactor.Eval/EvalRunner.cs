@@ -32,8 +32,9 @@ internal static class EvalRunner
     public static EvalReport Run(Dataset dataset, string split, string name, string repositoryRoot)
     {
         var clock = Stopwatch.StartNew();
+        var head = Git.Head(repositoryRoot);
         var documents = Prepare(dataset, split);
-        return EvalReport.Build(Info(dataset, split, name, RulesOnly, repositoryRoot, clock), Pages(documents), Score(documents, d => d.RuleDetections));
+        return EvalReport.Build(Info(dataset, split, name, RulesOnly, head, clock), Pages(documents), Score(documents, d => d.RuleDetections));
     }
 
     public static int Pages(IReadOnlyList<Prepared> documents) => documents.Sum(d => d.Input.Layout.Text.Pages.Count);
@@ -41,15 +42,14 @@ internal static class EvalRunner
     public static Scorecard Score(IReadOnlyList<Prepared> documents, Func<Prepared, IReadOnlyList<DetectedSpan>> detections) =>
         Scorer.Score(documents.Select(d => new ScoredDocument(d.Id, d.Input.Layout.Text.Text, d.Labels, detections(d))));
 
-    public static RunInfo Info(Dataset dataset, string split, string name, string mode, string repositoryRoot, Stopwatch clock)
+    public static RunInfo Info(Dataset dataset, string split, string name, string mode, (string Commit, bool Dirty) head, Stopwatch clock)
     {
-        var (commit, dirty) = Git.Head(repositoryRoot);
         return new RunInfo(
             name,
             mode,
             DateTime.UtcNow,
-            commit,
-            dirty,
+            head.Commit,
+            head.Dirty,
             split,
             dataset.Manifest.DatasetSha256,
             dataset.Manifest.Extractor,

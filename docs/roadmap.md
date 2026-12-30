@@ -16,8 +16,8 @@ Each milestone ends with a working demo.
 | S9 | Approval workflow and true-redaction export with verification | ✅ Done |
 | S10 | LLM detector (local and fake providers) | ✅ Done |
 | S11 | AI evaluation (local model, no spending) | ✅ Done |
-| S12 | Run it locally and show it (no deployment) | ⏭ Next |
-| S13 | Documentation and polish (**v1 complete**) | |
+| S12 | Run it locally and show it (no deployment) | ✅ Done |
+| S13 | Documentation and polish (**v1 complete**) | ⏭ Next |
 | S14 | v2: CPRA corpus and retrieval evaluation | |
 | S15 | v2: grounded explanations | |
 | S16 | v2: polish | |
@@ -131,10 +131,20 @@ Each milestone ends with a working demo.
 - Corrected: the design plan said that the test split uses different phrasing. It does not; both splits come from the same templates and sentences, so the test result says little about new kinds of document.
 - Tests: 134 domain, 135 detection (6 new), 26 LLM, 9 eval (3 new), 150 PDF plus 1 skipped by platform, 172 API integration, 29 synthetic data, 148 Vitest, 19 Playwright. All passing locally (Edge, LocalDB). Smoke run of the real application with `qwen3:8b` on dev-010: AI suggestions appear next to the rules' in about 12 seconds, and a search of the log for names, addresses and conditions found none.
 
-## S12 – next
-- Branch `s12-local-demo`. See the design plan: a one-command local setup with seeded demo data, Ollama steps (`ollama pull qwen3:8b`), a Content-Security-Policy, and a demo video and GIF. No deployment.
-- Check what the app shows when Ollama is not running. The first request after starting Ollama took about two minutes on this machine (GPU warm-up), close to the 3-minute attempt timeout; warm the model up in the setup script.
-- Run the NVDA script in `docs/accessibility.md` (steps 1–30) and record the results.
+## S12 – done
+- Branch `s12-local-demo`. [ADR 0014](adr/0014-local-setup-and-browser-hardening.md).
+- `scripts/setup.ps1` (Windows PowerShell 5.1 or later): checks .NET 10, Node, LocalDB and Ollama; generates the demo passwords into user-secrets; builds; loads the model; starts the application; uploads four synthetic documents through the API as Staff. Options: `-Ai Auto|Ollama|Rules|Fake`, `-PullModel`, `-NoSamples`, `-SetupOnly`. Checked from a fresh clone with its own database and secrets: 79 seconds with the npm and NuGet caches already filled, 16 seconds for a second run.
+- Ollama not running, measured with the real application: a four-page document is ready in 28 seconds with the rules' suggestions and flagged; with the model missing, in 4 seconds. The banner now says which of the two it is (`DetectionRuns.FailureReasons`, migration `AiFailureReasons`), and an unreviewed document can be checked again. System status shows the AI's availability (`GET /api/v1/llm/status`).
+- Content-Security-Policy, `nosniff` and `Referrer-Policy` on every response. The upload caps and the demo banner were already there.
+- The Azure Blob store and its packages are deleted.
+- README: prerequisites, the one command, the demo accounts, the Windows requirement for image redaction, a keyboard-review GIF and a 72-second demo video. Both were recorded with `qwen3:8b` by `tests/Redactor.Web.E2E/demo/record.mjs`.
+- CI: a new Windows job runs the setup script twice.
+- Tests: 134 domain, 135 detection, 34 LLM (8 new), 9 eval, 150 PDF plus 1 skipped by platform, 178 API integration (6 new), 29 synthetic data, 154 Vitest (6 new), 21 Playwright (2 new: the review screen under the policy, an inline script blocked). All passing locally (Edge, LocalDB).
+- Not done: the NVDA script (steps 1–32) still needs a person.
+
+## S13 – next
+- Branch `s13-docs`. See the design plan: `design.md`, `db-diagram.md`, `api.md`, `user-guide.md`, `privacy.md`, README screenshots and the metrics table, and gaps in test coverage. **v1 complete.**
+- Run the NVDA script in `docs/accessibility.md` (steps 1–32) and record the results.
 - Deferred until the user approves spending: an Azure OpenAI provider with Bicep, and a comparison run on a hosted model.
 
 ## Open issues
@@ -148,7 +158,7 @@ Each milestone ends with a working demo.
 - The budget reservation covers the first call only; a repair call can take a day slightly past the budget (the next reservation sees it).
 - The AI runs inside the extraction job, so the document stays "Processing" until it finishes. With a slow model on a CPU and 30 pages that can be many minutes; the lease is renewed before each call. Move it to its own job if that becomes a problem.
 - Each LLM call sends the whole system prompt and schema (about 1,000 tokens) with every chunk. Provider-side prompt caching (Azure OpenAI caches repeated prefixes automatically above 1,024 tokens) would cut the cost; check when a hosted provider is added (deferred from S11).
-- **Image redaction needs Windows.** pdfSweep for .NET is built for .NET Framework only (NU1701 suppressed) and clears image pixels with System.Drawing, which .NET supports on Windows only. On Linux a box over an image fails the export (safely, with a message). With no deployment, the app runs on Windows locally, so images redact there; S12 states the Windows requirement in the README. CI (Ubuntu) runs only the refusal test; the image test runs on Windows.
+- **Image redaction needs Windows.** pdfSweep for .NET is built for .NET Framework only (NU1701 suppressed) and clears image pixels with System.Drawing, which .NET supports on Windows only. On Linux a box over an image fails the export (safely, with a message). With no deployment, the app runs on Windows locally, so images redact there; the README states the Windows requirement. CI (Ubuntu) runs only the refusal test; the image test runs on Windows.
 - The PdfPig-made test fixtures use Helvetica with `/StandardEncoding`, which iText looks up as a .NET encoding name; a small provider maps it to Latin-1. Real PDFs with symbols in StandardEncoding (curly quotes, dashes) may get slightly wrong glyph widths in pdfSweep; the verifier's `text.kept` and `glyphs.under-boxes` checks would catch a visible effect.
 - `TextPositionNormalizer` reads iText's text-render events to pin positions before pdfSweep. If an iText upgrade changes pdfSweep's handling of removed `Tj` operations, the step may become unnecessary; the PdfPig-fixture tests show whether it is.
 - Exports run synchronously in the request (well under a second for the synthetic documents). Move them to the job queue if large documents or many concurrent exports make requests slow.
@@ -162,13 +172,14 @@ Each milestone ends with a working demo.
 - `EnableRetryOnFailure` is off: the explicit transactions in the audit log and request service must first be wrapped in an execution strategy. Only needed for Azure SQL, which is no longer planned.
 - The hash chain cannot by itself detect removal of the newest rows (there is no later row to break). The trigger and permissions block it for the app; to detect it after the fact, periodically record the head hash outside the database (for example in a file). Optional now that there is no deployment.
 - CI warns that actions/checkout@v4, setup-dotnet@v4, setup-node@v4, upload-artifact@v4 and gitleaks-action@v2 target Node 20 (the runner forces them onto Node 24). Bump them when newer majors exist.
-- The UI is checked by axe, Playwright keyboard runs, unit tests and forced-colors and reflow tests (S8, S9), but **not yet with a screen reader**. The NVDA script in `docs/accessibility.md` (steps 1–30) needs a person to run it and record what NVDA says; its results row is marked "Not run yet".
+- The UI is checked by axe, Playwright keyboard runs, unit tests and forced-colors and reflow tests (S8, S9), but **not yet with a screen reader**. The NVDA script in `docs/accessibility.md` (steps 1–32) needs a person to run it and record what NVDA says; its results row is marked "Not run yet".
 - Optional: install gitleaks locally and add it as a pre-commit hook.
 - The `e2e` CI job ran green on the S8 pull request. The S9 test exports a document in CI on Linux; dev-010 has no images, so pdfSweep needs no System.Drawing there.
 - The manual text search runs in the browser over the document text. Fine at the 30-page cap; larger documents would need a server-side search that returns offsets.
 - Manual redactions have no "propagate to every occurrence" action: the search plus "Select all" covers it, so a reviewer sees each match first. Reconsider if AI suggestions make it common (AI suggestions already come one per occurrence, grouped by "Accept all occurrences").
-- The Blob document store (S4) is unused now that there is no deployment, and it was never tested against Azure. In S12, delete it or mark it unused.
-- When a Content-Security-Policy is added (S12), allow `worker-src 'self'` for `/pdfjs/pdf.worker.min.mjs`.
+- A stored file that cannot be deleted is logged and stays on disk; nothing retries it. Consider a sweep of files without a database row in the hourly purge.
+- The Content-Security-Policy allows inline styles, because Angular adds component styles at run time. A nonce in `index.html` would close that (ADR 0014).
+- Once a review has started, a document whose AI check failed cannot be checked again: processing would replace the decisions. The reviewer reads the pages and confirms, or uploads the file again.
 - PdfPig reading order held on every S5 layout (tables, a two-column form, address blocks). It is still untested on multi-column flowing text and on PDFs from other producers (Word, OCR), since all synthetic files come from QuestPDF.
 - Deleting a request is not possible, so documents never orphan; if request deletion is added, decide what happens to their documents (the FK is `Restrict`).
 - Changing a template rewrites all 100 PDFs (about 4.6 MB). Regenerate only when a template or the extractor changes, and record the new dataset hash in eval reports.

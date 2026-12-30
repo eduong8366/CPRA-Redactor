@@ -145,7 +145,7 @@ function Select-AiProvider {
     }
     catch {
         $problem = "Ollama does not answer at $ollamaUrl. Install it with `"winget install Ollama.Ollama`" or start it, then run `"ollama pull $Model`"."
-        if ($PullModel -and $_.Exception.Message) { $problem += " ($($_.Exception.Message))" }
+        if ($PullModel) { $problem += " ($($_.Exception.Message))" }
     }
 
     if (-not $problem) {

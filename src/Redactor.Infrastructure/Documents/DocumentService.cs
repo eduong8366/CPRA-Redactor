@@ -280,8 +280,8 @@ public sealed partial class DocumentService(
 
     /// <summary>
     /// Deletes the rows (pages, words, text, jobs, suggestions, approvals and exports cascade) with the audit
-    /// event in one transaction, then the stored original and export files. A file left behind by a failed
-    /// delete is caught by the Blob lifecycle rule in production.
+    /// event in one transaction, then the stored original and export files. A failed file delete
+    /// is logged; nothing removes that file later.
     /// </summary>
     private async Task<bool> DeleteCoreAsync(int id, AuditRecord record, CancellationToken cancellationToken)
     {

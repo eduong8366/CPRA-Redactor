@@ -276,7 +276,7 @@ public sealed partial class ExportService(
         {
             await store.DeleteAsync(key, CancellationToken.None);
         }
-#pragma warning disable CA1031 // The export was not recorded; a leftover file is logged and removed by the Blob lifecycle rule.
+#pragma warning disable CA1031 // The export was not recorded; a leftover file is logged.
         catch (Exception ex)
 #pragma warning restore CA1031
         {

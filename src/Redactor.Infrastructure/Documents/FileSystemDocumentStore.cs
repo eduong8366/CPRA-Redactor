@@ -3,7 +3,7 @@ using Redactor.Application.Documents;
 
 namespace Redactor.Infrastructure.Documents;
 
-/// <summary>Development storage: files under a root folder (by default <c>.storage/documents</c>, gitignored).</summary>
+/// <summary>Files under a root folder (by default <c>.storage/documents</c>, gitignored).</summary>
 public sealed partial class FileSystemDocumentStore : IDocumentStore
 {
     private readonly string _root;
